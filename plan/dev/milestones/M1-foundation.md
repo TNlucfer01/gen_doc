@@ -3,7 +3,7 @@ Dates: Mon 2026-11-30 – Tue 2026-12-01 | Features: F-13 | Needs: A-01, A-02, A
 Client demo: sign in with Google on the live Netlify URL; a third account is refused.
 
 ## Tasks (in order)
-- [ ] T-M1-01 · `create-next-app` (TS, ESLint, Tailwind, App Router, src dir, `@/*`), Node 24, `.npmrc save-exact=true`, pin versions from dev/architecture.md, TypeScript 5.9 strict + `noUncheckedIndexedAccess`. Refs: dev/architecture.md. Done when: `npm run dev` shows the starter page; lockfile committed.
+- [x] T-M1-01 · `create-next-app` (TS, ESLint, Tailwind, App Router, src dir, `@/*`), Node 24, `.npmrc save-exact=true`, pin versions from dev/architecture.md, TypeScript 5.9 strict + `noUncheckedIndexedAccess`. Refs: dev/architecture.md. Done when: `npm run dev` shows the starter page; lockfile committed.
 - [ ] T-M1-02 · GitHub private repo, `main` protected (PR + green CI), PR template, CODEOWNERS (both founders), Dependabot (npm, actions), secret scanning on. Refs: dev/engineering-practices.md#git--review. Done when: direct push to main is blocked.
 - [ ] T-M1-03 · Neon project (region per Q-015), `DATABASE_URL` in `.env.local`; Drizzle + drizzle-kit config; `src/db/index.ts` (neon-http) and websocket Pool helper. Refs: dev/data-model.md. Done when: `drizzle-kit generate` + `migrate` creates an empty migration table.
 - [ ] T-M1-04 · Lint/format/type tooling: ESLint flat config (eslint-config-next + typescript-eslint), Prettier, husky + lint-staged pre-commit, scripts `lint`, `typecheck`, `format`. Done when: a lint error blocks a commit.

@@ -1,7 +1,7 @@
 # Client Onboarding Service App · Plan Index
 Last updated: 2026-11-28
 Planning status: Complete — signed off 2026-11-28 (D-044)
-Build status: not started (next: T-M1-01)
+Build status: M1 in progress — T-M1-01 done (next: T-M1-02)
 
 ## Rules for every build session
 1. Read this file first, then only what the current task needs: the current milestone file, the

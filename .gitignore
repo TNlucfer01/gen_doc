@@ -77,6 +77,13 @@ web_modules/
 # Next.js build output
 .next
 out
+/build
+next-env.d.ts
+
+# OS / certs / Vercel
+.DS_Store
+*.pem
+.vercel
 
 # Nuxt.js build / generate output
 .nuxt
