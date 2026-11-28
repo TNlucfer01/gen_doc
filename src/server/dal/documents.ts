@@ -41,6 +41,7 @@ export interface ClientDocumentSummaryDto extends ClientDocumentDto {
   missingLabels: string[];
   acceptedAt: string | null;
   acceptedByName: string | null;
+  acceptedIp?: string | null;
 }
 
 export interface ClientDocumentWorkspaceData {
@@ -128,6 +129,7 @@ export async function getClientDocumentWorkspace(
       .select({
         acceptedAt: agreementAcceptance.acceptedAt,
         typedName: agreementAcceptance.typedName,
+        ip: agreementAcceptance.ip,
       })
       .from(agreementAcceptance)
       .where(eq(agreementAcceptance.clientDocumentId, docRow.id))
@@ -164,6 +166,7 @@ export async function getClientDocumentWorkspace(
       missingLabels: missing.markers.map((marker) => marker.label),
       acceptedAt: acceptanceRow?.acceptedAt.toISOString() ?? null,
       acceptedByName: acceptanceRow?.typedName ?? null,
+      acceptedIp: acceptanceRow?.ip ?? null,
     },
     client: toClientDetailDto(clientRow),
     fields,
@@ -407,4 +410,28 @@ export async function deleteClientDocument(
   });
 
   return { id: existing.id, clientId: existing.clientId };
+}
+
+export async function recordDocumentTextExport(documentId: string): Promise<void> {
+  const session = await requireDalFounderSession();
+
+  const [existing] = await db
+    .select({ id: clientDocument.id, clientId: clientDocument.clientId })
+    .from(clientDocument)
+    .where(eq(clientDocument.id, documentId))
+    .limit(1);
+
+  if (!existing) {
+    throw new DalError("NOT_FOUND", "Document not found.");
+  }
+
+  await logActivity({
+    clientId: existing.clientId,
+    actorType: "user",
+    actorUserId: session.user.id,
+    action: "document.exported",
+    targetType: "client_document",
+    targetId: existing.id,
+    meta: { format: "text" },
+  });
 }

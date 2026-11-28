@@ -1,6 +1,17 @@
 "use client";
 
-import { AlertTriangle, ArrowLeft, Eye, EyeOff, Lock, Save, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Check,
+  Copy,
+  Download,
+  Eye,
+  EyeOff,
+  Lock,
+  Save,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -16,12 +27,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { tiptapToHtml } from "@/lib/render/to-html";
+import { tiptapToText } from "@/lib/render/to-text";
 import { TEMPLATE_KIND_LABELS } from "@/lib/templates";
 import { formatIstDateTime } from "@/lib/time";
 import { sanitizeTiptapDoc, type TiptapDoc } from "@/lib/tiptap/schema";
 import { cn } from "@/lib/utils";
 import {
   deleteClientDocumentAction,
+  recordDocumentTextExportAction,
   toggleDocumentPortalVisibilityAction,
   updateClientDocumentAction,
 } from "@/server/actions/documents";
@@ -44,6 +59,9 @@ export function DocumentEditorClient({ initialDocument, client }: DocumentEditor
   const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [copiedText, setCopiedText] = useState(false);
+  const [copyFallbackOpen, setCopyFallbackOpen] = useState(false);
+  const [fallbackPlainText, setFallbackPlainText] = useState("");
 
   const isLocked = docState.lockedAt !== null;
 
@@ -128,6 +146,41 @@ export function DocumentEditorClient({ initialDocument, client }: DocumentEditor
     }
   }
 
+  async function handleCopyAsText() {
+    const currentDoc = latestRef.current.doc;
+    const plain = tiptapToText(currentDoc);
+    const html = tiptapToHtml(currentDoc);
+
+    let copied = false;
+    try {
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            "text/plain": new Blob([plain], { type: "text/plain" }),
+            "text/html": new Blob([html], { type: "text/html" }),
+          }),
+        ]);
+        copied = true;
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(plain);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    void recordDocumentTextExportAction({ id: docState.id, format: "text" }).catch(() => {});
+
+    if (copied) {
+      setCopiedText(true);
+      setTimeout(() => setCopiedText(false), 2000);
+      return;
+    }
+
+    setFallbackPlainText(plain);
+    setCopyFallbackOpen(true);
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-white p-4 shadow-xs">
@@ -163,6 +216,35 @@ export function DocumentEditorClient({ initialDocument, client }: DocumentEditor
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={`/api/documents/${docState.id}/pdf`}
+            download
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+          >
+            <Download className="size-3.5" />
+            Download PDF
+          </a>
+          <a
+            href={`/api/documents/${docState.id}/docx`}
+            download
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+          >
+            <Download className="size-3.5" />
+            Download Word
+          </a>
+          <Button type="button" variant="outline" size="sm" onClick={() => void handleCopyAsText()}>
+            {copiedText ? (
+              <>
+                <Check className="size-3.5 text-emerald-600" />
+                Copied text
+              </>
+            ) : (
+              <>
+                <Copy className="size-3.5" />
+                Copy as text
+              </>
+            )}
+          </Button>
           <Button
             type="button"
             variant={docState.showInPortal ? "secondary" : "outline"}
@@ -292,6 +374,31 @@ export function DocumentEditorClient({ initialDocument, client }: DocumentEditor
               onClick={() => void handleDelete()}
             >
               {isDeleting ? "Deleting..." : "Delete document"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={copyFallbackOpen} onOpenChange={setCopyFallbackOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Copy document text</DialogTitle>
+            <DialogDescription>
+              Clipboard access was blocked by your browser. Select and copy the formatted plain text
+              below.
+            </DialogDescription>
+          </DialogHeader>
+          <Textarea
+            readOnly
+            data-testid="copy-fallback-textarea"
+            value={fallbackPlainText}
+            rows={10}
+            className="font-mono text-xs"
+            onFocus={(event) => event.currentTarget.select()}
+          />
+          <DialogFooter>
+            <Button type="button" onClick={() => setCopyFallbackOpen(false)}>
+              Close
             </Button>
           </DialogFooter>
         </DialogContent>

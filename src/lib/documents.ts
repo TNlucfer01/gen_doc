@@ -33,9 +33,15 @@ export const deleteClientDocumentSchema = z.object({
   id: z.string().uuid("Invalid document id."),
 });
 
+export const recordDocumentExportSchema = z.object({
+  id: z.string().uuid("Invalid document id."),
+  format: z.enum(["text"]),
+});
+
 export type CreateDocumentFromTemplateInput = z.infer<typeof createDocumentFromTemplateSchema>;
 export type UpdateClientDocumentInput = z.infer<typeof updateClientDocumentSchema>;
 export type ToggleDocumentPortalVisibilityInput = z.infer<
   typeof toggleDocumentPortalVisibilitySchema
 >;
 export type DeleteClientDocumentInput = z.infer<typeof deleteClientDocumentSchema>;
+export type RecordDocumentExportInput = z.infer<typeof recordDocumentExportSchema>;

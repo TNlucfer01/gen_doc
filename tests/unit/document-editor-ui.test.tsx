@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DocumentEditorClient } from "@/components/clients/document-editor-client";
 import type { ClientDocumentSummaryDto } from "@/server/dal/documents";
@@ -11,6 +11,7 @@ vi.mock("@/server/actions/documents", () => ({
   updateClientDocumentAction: vi.fn(),
   toggleDocumentPortalVisibilityAction: vi.fn(),
   deleteClientDocumentAction: vi.fn(),
+  recordDocumentTextExportAction: vi.fn().mockResolvedValue({ ok: true, data: { logged: true } }),
 }));
 
 const baseDoc: ClientDocumentSummaryDto = {
@@ -82,5 +83,40 @@ describe("DocumentEditorClient (TC-F10-01, TC-F10-05)", () => {
     expect(screen.getByLabelText(/document title/i)).toBeDisabled();
     expect(screen.queryByRole("button", { name: /^save$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^delete$/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /download pdf/i })).toHaveAttribute(
+      "href",
+      `/api/documents/${baseDoc.id}/pdf`,
+    );
+    expect(screen.getByRole("link", { name: /download word/i })).toHaveAttribute(
+      "href",
+      `/api/documents/${baseDoc.id}/docx`,
+    );
+  });
+
+  it("opens fallback selectable text dialog if clipboard access is blocked", async () => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: vi.fn().mockRejectedValue(new Error("Clipboard denied")),
+      },
+    });
+
+    render(
+      <DocumentEditorClient
+        initialDocument={baseDoc}
+        client={{
+          id: baseDoc.clientId,
+          clientName: "Acme India",
+          projectName: "Portal App",
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /copy as text/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("copy-fallback-textarea")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("copy-fallback-textarea")).toHaveValue("Scope text [Deposit Amount]");
   });
 });

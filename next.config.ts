@@ -46,6 +46,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ["pdfmake"],
   turbopack: {
     rules: {
       "*.css": {

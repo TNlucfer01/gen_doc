@@ -15,7 +15,7 @@ Client demo: create a test client and download its filled Welcome Document as PD
 - [ ] T-M2-10 · New-client form (generated from fields) + clients.create transaction (docs, checklist, timeline, token, PIN shown once). Refs: F-01. Done when: TC-F01-01..04, TC-F01-07 pass.
 - [ ] T-M2-11 · Client page: header (status, said-yes, missing-fields banner), Documents tab, edit client fields, status change, delete with typed confirm. Refs: F-01, F-10. Done when: TC-F01-05, TC-F01-06 pass.
 - [ ] T-M2-12 · Document editor page + add-from-template + delete + locked read-only mode. Refs: F-10. Done when: TC-F10-01, TC-F10-05 pass.
-- [ ] T-M2-13 · Converters `to-pdfmake`, `to-docx`, `to-text`, `to-html` + branded header/footer; export routes; copy-as-text with fallback. Refs: F-10, F-03. Done when: TC-F10-02..04, TC-F10-06..07, TC-F03-01..03, TC-F04-01..03 pass.
+- [x] T-M2-13 · Converters `to-pdfmake`, `to-docx`, `to-text`, `to-html` + branded header/footer; export routes; copy-as-text with fallback. Refs: F-10, F-03. Done when: TC-F10-02..04, TC-F10-06..07, TC-F03-01..03, TC-F04-01..03 pass.
 - [ ] T-M2-14 · Strategy-call & first-week docs behave per spec (hidden by default, localStorage draft backup). Refs: F-06, F-07. Done when: TC-F06-01..04, TC-F07-03 pass.
 - [ ] T-M2-15 · Release `v0.2.0`. Done when: demo works on production.
 

@@ -4,10 +4,12 @@ import { revalidatePath } from "next/cache";
 import {
   createDocumentFromTemplateSchema,
   deleteClientDocumentSchema,
+  recordDocumentExportSchema,
   toggleDocumentPortalVisibilitySchema,
   updateClientDocumentSchema,
   type CreateDocumentFromTemplateInput,
   type DeleteClientDocumentInput,
+  type RecordDocumentExportInput,
   type ToggleDocumentPortalVisibilityInput,
   type UpdateClientDocumentInput,
 } from "@/lib/documents";
@@ -15,6 +17,7 @@ import { actionSuccess, toActionError, type ActionResult } from "@/server/dal/_a
 import {
   createDocumentFromTemplate,
   deleteClientDocument,
+  recordDocumentTextExport,
   toggleDocumentPortalVisibility,
   updateClientDocument,
   type ClientDocumentSummaryDto,
@@ -76,5 +79,17 @@ export async function deleteClientDocumentAction(
     return actionSuccess(deleted);
   } catch (error) {
     return toActionError(error, "documents.delete");
+  }
+}
+
+export async function recordDocumentTextExportAction(
+  rawInput: RecordDocumentExportInput,
+): Promise<ActionResult<{ logged: true }>> {
+  try {
+    const parsed = recordDocumentExportSchema.parse(rawInput);
+    await recordDocumentTextExport(parsed.id);
+    return actionSuccess({ logged: true });
+  } catch (error) {
+    return toActionError(error, "documents.exportText");
   }
 }
