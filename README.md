@@ -10,7 +10,7 @@ Requires **Node.js 24 LTS** (`.nvmrc`).
 git clone https://github.com/TNlucfer01/gen_doc.git && cd gen_doc
 npm ci
 cp .env.example .env.local   # fill in DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ALLOWED_EMAILS, PORTAL_COOKIE_SECRET
-npm run db:migrate
+npm run db:migrate && npm run db:seed
 npm run dev
 ```
 

@@ -12,5 +12,6 @@ test("responses include required security headers and CSP", async ({ request }) 
   expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   expect(headers["x-frame-options"]).toBe("DENY");
   expect(headers["permissions-policy"]).toContain("camera=()");
+  expect(headers["x-robots-tag"]).toBe("noindex, nofollow");
   expect(headers["x-powered-by"]).toBeUndefined();
 });

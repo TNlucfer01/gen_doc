@@ -15,4 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Vitest + Testing Library and Playwright E2E test setup.
 - Better Auth Google OAuth integration, `ALLOWED_EMAILS` user/session allow-list enforcement, `/login`, sign-out, and `(app)` route protection.
 - PII-redacting structured JSON logger and Sentry client/server/edge instrumentation.
-- Security headers + Content Security Policy in `next.config.ts` and `.env.example`.
+- Security headers (`X-Robots-Tag: noindex, nofollow`, HSTS, X-Frame-Options) + Content Security Policy in `next.config.ts` and `.env.example`.
+- Settings & branding editor (`F-11`), custom/system fields manager, Tiptap 3 template editor with `{{` field chips (`F-09`), and starter content seed (`db:seed`).
+- Client creation wizard with one-time 6-digit portal PIN (`F-01`), missing-marker highlights, snapshot preservation + refill (`F-10`), `pdfmake`/DOCX/text/HTML export (`₹` support & acceptance certificate), and `localStorage` offline draft backup (`F-06`, `F-07`).
+- Checklist templates, live client first-hour countdown timer, milestone timeline with recalculate (`F-08`, `F-12`), and per-client activity history with 10-minute autosave debounce (`F-16`).
+- Branded PIN-gated client portal with HMAC-SHA256 `httpOnly` session cookie, 5-attempt/15-min lockout, founder preview/reset/toggle controls, and transactional agreement acceptance lock (`F-02`, `F-05`).
+- Aggregated Founder Dashboard with status tabs, badges, pagination, escaped `?q=` search (`F-14`, `F-15`), client duplication (`F-17`), and exhaustive Server Action security guard tests.
