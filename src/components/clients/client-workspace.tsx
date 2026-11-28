@@ -17,6 +17,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ChecklistTabPanel } from "@/components/clients/checklist-tab-panel";
+import { TimelineTabPanel } from "@/components/clients/timeline-tab-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -526,25 +527,11 @@ export function ClientWorkspace({
         </TabsContent>
 
         <TabsContent value="timeline">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Project timeline</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {timelineItems.length === 0 ? (
-                <p className="py-4 text-sm text-zinc-500">No timeline milestones yet.</p>
-              ) : (
-                <ul className="divide-y divide-zinc-200">
-                  {timelineItems.map((item) => (
-                    <li key={item.id} className="flex items-center justify-between py-2.5 text-sm">
-                      <span className="font-medium text-zinc-900">{item.label}</span>
-                      <span className="text-zinc-600">{formatIstDate(item.date)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
+          <TimelineTabPanel
+            clientId={clientState.id}
+            startDate={clientState.startDate}
+            initialItems={timelineItems}
+          />
         </TabsContent>
 
         <TabsContent value="fields">
