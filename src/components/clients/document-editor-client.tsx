@@ -32,6 +32,7 @@ import { tiptapToHtml } from "@/lib/render/to-html";
 import { tiptapToText } from "@/lib/render/to-text";
 import { TEMPLATE_KIND_LABELS } from "@/lib/templates";
 import { formatIstDateTime } from "@/lib/time";
+import { clearLocalDraft, getDocumentDraftStorageKey } from "@/lib/tiptap/draft-storage";
 import { sanitizeTiptapDoc, type TiptapDoc } from "@/lib/tiptap/schema";
 import { cn } from "@/lib/utils";
 import {
@@ -94,6 +95,7 @@ export function DocumentEditorClient({ initialDocument, client }: DocumentEditor
         throw new Error(result.error.message);
       }
       setDocState(result.data);
+      clearLocalDraft(getDocumentDraftStorageKey(docState.id));
       setStatusMessage("Document saved.");
     } finally {
       setIsSaving(false);
@@ -349,6 +351,7 @@ export function DocumentEditorClient({ initialDocument, client }: DocumentEditor
         initialContent={doc}
         editable={!isLocked}
         highlightMissingMarkers={true}
+        draftStorageKey={isLocked ? undefined : getDocumentDraftStorageKey(docState.id)}
         autosaveMs={2000}
         onChange={setDoc}
         onAutosave={isLocked ? undefined : handleAutosave}
