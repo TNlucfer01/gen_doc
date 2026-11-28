@@ -1,10 +1,20 @@
-export default function NewClientPage() {
+import { NewClientForm } from "@/components/clients/new-client-form";
+import { toIstDateInputString, toIstDateTimeLocalInputString } from "@/lib/time";
+import { requireFounderSession } from "@/server/auth-session";
+import { listFields } from "@/server/dal/fields";
+import { getSettings } from "@/server/dal/settings";
+
+export default async function NewClientPage() {
+  await requireFounderSession();
+  const [fields, currentSettings] = await Promise.all([listFields(false), getSettings()]);
+  const now = new Date();
+
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">New client</h1>
-      <p className="text-sm text-zinc-600">
-        New-client form built from active custom fields (implemented in T-M2-10).
-      </p>
-    </div>
+    <NewClientForm
+      fields={fields}
+      defaultBookingUrl={currentSettings.defaultBookingUrl}
+      defaultSaidYesAt={toIstDateTimeLocalInputString(now)}
+      defaultStartDate={toIstDateInputString(now)}
+    />
   );
 }
