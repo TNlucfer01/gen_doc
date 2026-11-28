@@ -1,7 +1,7 @@
 # Client Onboarding Service App · Plan Index
 Last updated: 2026-11-28
 Planning status: Complete — signed off 2026-11-28 (D-044)
-Build status: M1 in progress — T-M1-01 done; T-M1-02/T-M1-03 awaiting external settings/keys; building local M1 tasks
+Build status: M1–M3 code complete + M4 Should features (T-M4-03 auth guard, T-M4-06 activity tab, T-M4-07 duplicate client) built & verified in unit/UI/build/non-DB E2E; awaiting live DATABASE_URL, Google OAuth, PORTAL_COOKIE_SECRET, and Netlify/Sentry secrets for db:migrate/db:seed and full CI E2E.
 
 ## Rules for every build session
 1. Read this file first, then only what the current task needs: the current milestone file, the

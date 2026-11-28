@@ -128,6 +128,7 @@ export interface ActivityLogDto {
   clientId: string | null;
   actorType: ActorType;
   actorUserId: string | null;
+  actorName?: string | null;
   action: string;
   targetType: string;
   targetId: string | null;
@@ -270,12 +271,16 @@ export function toClientTimelineItemDto(
   };
 }
 
-export function toActivityLogDto(row: typeof activityLog.$inferSelect): ActivityLogDto {
+export function toActivityLogDto(
+  row: typeof activityLog.$inferSelect,
+  actorName: string | null = null,
+): ActivityLogDto {
   return {
     id: row.id,
     clientId: row.clientId,
     actorType: row.actorType,
     actorUserId: row.actorUserId,
+    actorName,
     action: row.action,
     targetType: row.targetType,
     targetId: row.targetId,

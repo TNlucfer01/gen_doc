@@ -24,18 +24,24 @@ interface NewClientFormProps {
   defaultBookingUrl: string | null;
   defaultSaidYesAt: string;
   defaultStartDate: string;
+  initialFieldValues?: Record<string, string>;
+  duplicatedFromName?: string | null;
 }
 
 function buildInitialDynamicValues(
   fields: FieldDefinitionDto[],
   defaultBookingUrl: string | null,
+  prefillValues?: Record<string, string>,
 ): Record<string, string> {
   const initial: Record<string, string> = {};
   for (const field of fields) {
     if (field.archivedAt !== null || CORE_SYSTEM_FIELD_KEYS.has(field.key)) {
       continue;
     }
-    if (field.key === "booking_link" && defaultBookingUrl) {
+    const prefilled = prefillValues?.[field.key];
+    if (typeof prefilled === "string" && prefilled.length > 0) {
+      initial[field.key] = prefilled;
+    } else if (field.key === "booking_link" && defaultBookingUrl) {
       initial[field.key] = defaultBookingUrl;
     } else {
       initial[field.key] = field.defaultValue ?? "";
@@ -68,6 +74,8 @@ export function NewClientForm({
   defaultBookingUrl,
   defaultSaidYesAt,
   defaultStartDate,
+  initialFieldValues,
+  duplicatedFromName = null,
 }: NewClientFormProps) {
   const customFields = fields.filter(
     (field) => field.archivedAt === null && !CORE_SYSTEM_FIELD_KEYS.has(field.key),
@@ -78,7 +86,7 @@ export function NewClientForm({
   const [saidYesAt, setSaidYesAt] = useState(defaultSaidYesAt);
   const [startDate, setStartDate] = useState(defaultStartDate);
   const [fieldValues, setFieldValues] = useState<Record<string, string>>(() =>
-    buildInitialDynamicValues(fields, defaultBookingUrl),
+    buildInitialDynamicValues(fields, defaultBookingUrl, initialFieldValues),
   );
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -265,6 +273,17 @@ export function NewClientForm({
           Cancel
         </Link>
       </div>
+
+      {duplicatedFromName ? (
+        <div
+          data-testid="duplicate-client-banner"
+          className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900"
+        >
+          Duplicating details from <span className="font-semibold">{duplicatedFromName}</span>.
+          Enter a new client name and project name; documents, checklist, timeline, and portal PIN
+          will be generated fresh from current templates.
+        </div>
+      ) : null}
 
       {formError ? (
         <div

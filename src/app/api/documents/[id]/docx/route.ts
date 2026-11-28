@@ -40,7 +40,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     action: "document.exported",
     targetType: "client_document",
     targetId: workspace.document.id,
-    meta: { format: "docx" },
+    meta: { format: "docx", title: workspace.document.title },
   });
 
   return new Response(new Uint8Array(buffer), {

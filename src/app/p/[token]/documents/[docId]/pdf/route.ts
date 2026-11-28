@@ -71,7 +71,11 @@ export async function GET(
     action: "document.exported",
     targetType: "client_document",
     targetId: loaded.document.id,
-    meta: { format: "pdf", via: isFounderPreview ? "founder_preview" : "portal" },
+    meta: {
+      format: "pdf",
+      title: loaded.document.title,
+      via: isFounderPreview ? "founder_preview" : "portal",
+    },
   });
 
   return new Response(new Uint8Array(buffer), {

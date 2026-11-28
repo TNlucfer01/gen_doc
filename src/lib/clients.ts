@@ -175,6 +175,23 @@ export function countMissingClientFieldValues(
   return missing;
 }
 
+export function extractDuplicateClientFieldValues(
+  sourceFieldValues: Record<string, string | undefined>,
+  fields: ReadonlyArray<Pick<FieldDefinitionDto, "key" | "archivedAt">>,
+): Record<string, string> {
+  const duplicated: Record<string, string> = {};
+  for (const field of fields) {
+    if (field.archivedAt !== null || CORE_SYSTEM_FIELD_KEYS.has(field.key)) {
+      continue;
+    }
+    const existing = sourceFieldValues[field.key];
+    if (typeof existing === "string" && existing.length > 0) {
+      duplicated[field.key] = existing;
+    }
+  }
+  return duplicated;
+}
+
 export function resolveAppBaseUrl(requestOrigin?: string | null): string {
   const candidate =
     process.env.BETTER_AUTH_URL ??

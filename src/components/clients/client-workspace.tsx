@@ -37,6 +37,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { formatActivityEntry } from "@/lib/activity-format";
 import {
   CLIENT_STATUSES,
   CLIENT_STATUS_LABELS,
@@ -482,6 +483,14 @@ export function ClientWorkspace({
             Edit fields
           </Button>
 
+          <Link
+            href={`/clients/new?from=${clientState.id}`}
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+          >
+            <Copy className="size-3.5" />
+            Duplicate
+          </Link>
+
           <Button
             type="button"
             variant="destructive"
@@ -726,13 +735,42 @@ export function ClientWorkspace({
               {activityLogs.length === 0 ? (
                 <p className="py-4 text-sm text-zinc-500">No activity recorded yet.</p>
               ) : (
-                <ul className="divide-y divide-zinc-200 text-sm">
-                  {activityLogs.map((entry) => (
-                    <li key={entry.id} className="flex items-center justify-between gap-2 py-2.5">
-                      <span className="font-mono text-xs text-zinc-800">{entry.action}</span>
-                      <span className="text-xs text-zinc-500">{formatIstDateTime(entry.at)}</span>
-                    </li>
-                  ))}
+                <ul className="divide-y divide-zinc-200 text-sm" data-testid="activity-log-list">
+                  {(() => {
+                    const docsById = new Map(
+                      documentsState.map((doc) => [doc.id, { id: doc.id, title: doc.title }]),
+                    );
+                    return activityLogs.map((entry) => {
+                      const formatted = formatActivityEntry(entry, clientState.id, docsById);
+                      return (
+                        <li
+                          key={formatted.id}
+                          className="flex flex-wrap items-center justify-between gap-2 py-2.5"
+                        >
+                          <div className="min-w-0 flex-1 text-sm text-zinc-800">
+                            <span className="font-medium text-zinc-950">{formatted.actor}</span>{" "}
+                            <span>{formatted.description}</span>
+                            {formatted.targetHref && formatted.targetLabel ? (
+                              <>
+                                {" "}
+                                <Link
+                                  href={formatted.targetHref}
+                                  className="font-medium text-blue-700 hover:underline"
+                                >
+                                  Open
+                                </Link>
+                              </>
+                            ) : formatted.targetDeleted ? (
+                              <span className="ml-1.5 text-xs text-zinc-500">(deleted)</span>
+                            ) : null}
+                          </div>
+                          <span className="shrink-0 text-xs text-zinc-500">
+                            {formatIstDateTime(formatted.at)}
+                          </span>
+                        </li>
+                      );
+                    });
+                  })()}
                 </ul>
               )}
             </CardContent>

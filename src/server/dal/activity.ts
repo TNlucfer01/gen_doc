@@ -3,6 +3,7 @@ import "server-only";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { db, type Database, type TransactionDb } from "@/db";
 import { activityLog } from "@/db/app-schema";
+import { user } from "@/db/auth-schema";
 import { logger } from "@/lib/logger";
 import { requireDalFounderSession } from "./_auth";
 import { toActivityLogDto, type ActivityLogDto, type ActorType } from "./dto";
@@ -72,12 +73,24 @@ export async function listClientActivity(
   await requireDalFounderSession();
 
   const rows = await db
-    .select()
+    .select({
+      log: activityLog,
+      userName: user.name,
+    })
     .from(activityLog)
+    .leftJoin(user, eq(activityLog.actorUserId, user.id))
     .where(eq(activityLog.clientId, clientId))
     .orderBy(desc(activityLog.at))
     .limit(limit)
     .offset(offset);
 
-  return rows.map(toActivityLogDto);
+  return rows.map((row) => {
+    const actorName =
+      row.log.actorType === "client"
+        ? "Client"
+        : row.log.actorType === "system"
+          ? "System"
+          : (row.userName ?? "Founder");
+    return toActivityLogDto(row.log, actorName);
+  });
 }

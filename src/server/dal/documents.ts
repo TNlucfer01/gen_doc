@@ -416,7 +416,11 @@ export async function recordDocumentTextExport(documentId: string): Promise<void
   const session = await requireDalFounderSession();
 
   const [existing] = await db
-    .select({ id: clientDocument.id, clientId: clientDocument.clientId })
+    .select({
+      id: clientDocument.id,
+      clientId: clientDocument.clientId,
+      title: clientDocument.title,
+    })
     .from(clientDocument)
     .where(eq(clientDocument.id, documentId))
     .limit(1);
@@ -432,6 +436,6 @@ export async function recordDocumentTextExport(documentId: string): Promise<void
     action: "document.exported",
     targetType: "client_document",
     targetId: existing.id,
-    meta: { format: "text" },
+    meta: { format: "text", title: existing.title },
   });
 }
