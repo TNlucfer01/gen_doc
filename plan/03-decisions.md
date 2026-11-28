@@ -168,3 +168,8 @@ calendar days. Proposed by Claude, accepted by client | Date: 2026-11-28
 
 ## D-044 · Plan signed off; build starts M1 on 2026-11-30
 Decided by: Client (both founders) | Date: 2026-11-28 | Affects: all plan files
+
+## D-045 · GitHub repository is public on GitHub Free; solo developer (`@TNlucfer01`) in CODEOWNERS
+Why: GitHub Free requires a public repo for branch protection/rulesets and secret scanning (`Q-019`), keeping cost at ₹0 (`D-007`). Only `@TNlucfer01` develops code.
+Note: No secrets ever committed; nightly backup artifacts in Actions remain `age`-encrypted (`T-M1-11`, `runbook.md`) and must not log PII.
+Decided by: Founder (developer) | Date: 2026-11-28 | Affects: 06-access-checklist.md (A-01), dev/milestones/M1-foundation.md (T-M1-02), dev/engineering-practices.md, dev/architecture.md, 05-research.md

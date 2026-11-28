@@ -4,7 +4,7 @@ Cost: all items must be free (D-007). Specific providers fixed in Phase 5 (stack
 
 | ID | Item | Why (features) | Needed by | Cost | Provided by | Status |
 |----|------|----------------|-----------|------|-------------|--------|
-| A-01 | GitHub repository (private) + Actions CI | all; CI per engineering practices | Before work starts | Free | Founder (developer) | Pending (GitHub account exists; repo to create) |
+| A-01 | GitHub repository (public, D-045) + Actions CI | all; CI per engineering practices | Before work starts | Free | Founder (developer) | In progress (`TNlucfer01/gen_doc` public; awaiting branch protection + secret scanning) |
 | A-02 | Hosting account (free tier, provider per Phase 5) | all; D-031 free subdomain | M1 | Free tier | Founder | Needed |
 | A-03 | Database (free tier, provider per Phase 5) | all data | M1 | Free tier | Founder | Needed |
 | A-04 | Google Cloud project + OAuth client (consent screen, redirect URIs) | F-13 Google sign-in | M1 | Free | Founder | Needed (no GCP account yet; founder to create, free) |
