@@ -18,6 +18,8 @@ import {
   validateDynamicClientFields,
   type CreateClientInput,
   type DeleteClientInput,
+  type ResetClientPortalPinInput,
+  type ToggleClientPortalInput,
   type UpdateClientFieldsInput,
   type UpdateClientStatusInput,
 } from "@/lib/clients";
@@ -531,4 +533,83 @@ export async function deleteClient(input: DeleteClientInput): Promise<{ id: stri
   });
 
   return { id: existing.id };
+}
+
+export async function toggleClientPortal(input: ToggleClientPortalInput): Promise<ClientDetailDto> {
+  const session = await requireDalFounderSession();
+
+  const [existing] = await db.select().from(client).where(eq(client.id, input.id)).limit(1);
+  if (!existing) {
+    throw new DalError("NOT_FOUND", "Client not found.");
+  }
+
+  const [updated] = await db
+    .update(client)
+    .set({
+      portalEnabled: input.enabled,
+      updatedAt: new Date(),
+    })
+    .where(eq(client.id, existing.id))
+    .returning();
+
+  if (!updated) {
+    throw new DalError("NOT_FOUND", "Client not found.");
+  }
+
+  await logActivity({
+    clientId: updated.id,
+    actorType: "user",
+    actorUserId: session.user.id,
+    action: "client.portal_toggled",
+    targetType: "client",
+    targetId: updated.id,
+    meta: { enabled: input.enabled },
+  });
+
+  return toClientDetailDto(updated);
+}
+
+export async function resetClientPortalPin(
+  input: ResetClientPortalPinInput,
+): Promise<{ client: ClientDetailDto; portalPin: string }> {
+  const session = await requireDalFounderSession();
+
+  const [existing] = await db.select().from(client).where(eq(client.id, input.id)).limit(1);
+  if (!existing) {
+    throw new DalError("NOT_FOUND", "Client not found.");
+  }
+
+  const portalPin = generatePortalPin();
+  const portalPinHash = await hashPortalPin(portalPin);
+  const hadLock = existing.pinFailedCount > 0 || existing.pinLockedUntil !== null;
+
+  const [updated] = await db
+    .update(client)
+    .set({
+      portalPinHash,
+      pinFailedCount: 0,
+      pinLockedUntil: null,
+      updatedAt: new Date(),
+    })
+    .where(eq(client.id, existing.id))
+    .returning();
+
+  if (!updated) {
+    throw new DalError("NOT_FOUND", "Client not found.");
+  }
+
+  await logActivity({
+    clientId: updated.id,
+    actorType: "user",
+    actorUserId: session.user.id,
+    action: "client.pin_reset",
+    targetType: "client",
+    targetId: updated.id,
+    meta: { clearedLock: hadLock },
+  });
+
+  return {
+    client: toClientDetailDto(updated),
+    portalPin,
+  };
 }

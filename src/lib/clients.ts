@@ -142,10 +142,21 @@ export const deleteClientSchema = z.object({
   confirmName: z.string().trim().min(1, "Please type the client name to confirm deletion."),
 });
 
+export const toggleClientPortalSchema = z.object({
+  id: z.string().uuid("Invalid client id."),
+  enabled: z.boolean(),
+});
+
+export const resetClientPortalPinSchema = z.object({
+  id: z.string().uuid("Invalid client id."),
+});
+
 export type UpdateClientFieldsInput = z.infer<typeof updateClientFieldsSchema>;
 export type RefillClientMarkersInput = z.infer<typeof refillClientMarkersSchema>;
 export type UpdateClientStatusInput = z.infer<typeof updateClientStatusSchema>;
 export type DeleteClientInput = z.infer<typeof deleteClientSchema>;
+export type ToggleClientPortalInput = z.infer<typeof toggleClientPortalSchema>;
+export type ResetClientPortalPinInput = z.infer<typeof resetClientPortalPinSchema>;
 
 export function countMissingClientFieldValues(
   fieldValues: Record<string, string | undefined>,

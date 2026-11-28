@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ClientWorkspace } from "@/components/clients/client-workspace";
 import type { ClientDocumentSummaryDto } from "@/server/dal/documents";
@@ -15,12 +15,23 @@ const updateStatusMock = vi.fn();
 const updateFieldsMock = vi.fn();
 const refillMarkersMock = vi.fn();
 const deleteClientMock = vi.fn();
+const togglePortalMock = vi.fn();
+const resetPinMock = vi.fn();
+const toggleDocVisibilityMock = vi.fn();
+const createDocMock = vi.fn();
 
 vi.mock("@/server/actions/clients", () => ({
   updateClientStatusAction: (...args: unknown[]) => updateStatusMock(...args),
   updateClientFieldsAction: (...args: unknown[]) => updateFieldsMock(...args),
   refillClientMarkersAction: (...args: unknown[]) => refillMarkersMock(...args),
   deleteClientAction: (...args: unknown[]) => deleteClientMock(...args),
+  toggleClientPortalAction: (...args: unknown[]) => togglePortalMock(...args),
+  resetClientPortalPinAction: (...args: unknown[]) => resetPinMock(...args),
+}));
+
+vi.mock("@/server/actions/documents", () => ({
+  createDocumentFromTemplateAction: (...args: unknown[]) => createDocMock(...args),
+  toggleDocumentPortalVisibilityAction: (...args: unknown[]) => toggleDocVisibilityMock(...args),
 }));
 
 const clientFixture: ClientDetailDto = {
@@ -121,5 +132,62 @@ describe("ClientWorkspace (T-M2-11 / TC-F01-05, TC-F01-06)", () => {
 
     fireEvent.change(input, { target: { value: "Acme India" } });
     expect(confirmBtn).toBeEnabled();
+  });
+
+  it("supports preview link, portal on/off, reset PIN once, and show-in-portal toggle (T-M3-05)", async () => {
+    togglePortalMock.mockResolvedValueOnce({
+      ok: true,
+      data: { ...clientFixture, portalEnabled: false },
+    });
+    resetPinMock.mockResolvedValueOnce({
+      ok: true,
+      data: { client: clientFixture, portalPin: "654321" },
+    });
+    toggleDocVisibilityMock.mockResolvedValueOnce({
+      ok: true,
+      data: { ...docsFixture[0], showInPortal: false },
+    });
+
+    render(
+      <ClientWorkspace
+        initialClient={clientFixture}
+        initialDocuments={docsFixture}
+        fields={fieldsFixture}
+        timelineItems={[]}
+        checklistItems={[]}
+        activityLogs={[]}
+        portalUrl="https://app.example.com/p/tok123"
+      />,
+    );
+
+    const previewLink = screen.getByRole("link", { name: /preview portal/i });
+    expect(previewLink).toHaveAttribute("href", "/p/tok123?preview=1");
+    expect(previewLink).toHaveAttribute("target", "_blank");
+
+    fireEvent.click(screen.getByRole("button", { name: /turn portal off/i }));
+    await waitFor(() => {
+      expect(togglePortalMock).toHaveBeenCalledWith({
+        id: clientFixture.id,
+        enabled: false,
+      });
+    });
+    expect(screen.getByText("Portal off")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /reset pin/i }));
+    fireEvent.click(screen.getByRole("button", { name: /generate new pin/i }));
+    await waitFor(() => {
+      expect(resetPinMock).toHaveBeenCalledWith({ id: clientFixture.id });
+    });
+    expect(screen.getByTestId("reset-portal-pin-value")).toHaveTextContent("654321");
+    fireEvent.click(screen.getByRole("button", { name: /^done$/i }));
+
+    fireEvent.click(screen.getByRole("button", { name: /hide from portal/i }));
+    await waitFor(() => {
+      expect(toggleDocVisibilityMock).toHaveBeenCalledWith({
+        id: "doc-1",
+        showInPortal: false,
+      });
+    });
+    expect(screen.getByRole("button", { name: /show in portal/i })).toBeInTheDocument();
   });
 });

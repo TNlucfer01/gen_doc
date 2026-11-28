@@ -6,12 +6,16 @@ import {
   createClientInputSchema,
   deleteClientSchema,
   refillClientMarkersSchema,
+  resetClientPortalPinSchema,
   resolveAppBaseUrl,
+  toggleClientPortalSchema,
   updateClientFieldsSchema,
   updateClientStatusSchema,
   type CreateClientInput,
   type DeleteClientInput,
   type RefillClientMarkersInput,
+  type ResetClientPortalPinInput,
+  type ToggleClientPortalInput,
   type UpdateClientFieldsInput,
   type UpdateClientStatusInput,
 } from "@/lib/clients";
@@ -20,6 +24,8 @@ import {
   createClient,
   deleteClient,
   refillClientMissingMarkers,
+  resetClientPortalPin,
+  toggleClientPortal,
   updateClientFields,
   updateClientStatus,
   type CreateClientResult,
@@ -106,5 +112,33 @@ export async function deleteClientAction(
     return actionSuccess(result);
   } catch (error) {
     return toActionError(error, "clients.delete");
+  }
+}
+
+export async function toggleClientPortalAction(
+  rawInput: ToggleClientPortalInput,
+): Promise<ActionResult<ClientDetailDto>> {
+  try {
+    const parsed = toggleClientPortalSchema.parse(rawInput);
+    const updated = await toggleClientPortal(parsed);
+    revalidateClientRoutes(parsed.id);
+    revalidatePath(`/p/${updated.portalToken}`);
+    return actionSuccess(updated);
+  } catch (error) {
+    return toActionError(error, "clients.togglePortal");
+  }
+}
+
+export async function resetClientPortalPinAction(
+  rawInput: ResetClientPortalPinInput,
+): Promise<ActionResult<{ client: ClientDetailDto; portalPin: string }>> {
+  try {
+    const parsed = resetClientPortalPinSchema.parse(rawInput);
+    const result = await resetClientPortalPin(parsed);
+    revalidateClientRoutes(parsed.id);
+    revalidatePath(`/p/${result.client.portalToken}`);
+    return actionSuccess(result);
+  } catch (error) {
+    return toActionError(error, "clients.resetPortalPin");
   }
 }

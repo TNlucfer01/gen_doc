@@ -6,8 +6,11 @@ import {
   Check,
   Copy,
   Edit3,
+  ExternalLink,
   Eye,
+  EyeOff,
   FileText,
+  KeyRound,
   Lock,
   Plus,
   RefreshCw,
@@ -52,10 +55,15 @@ import { cn } from "@/lib/utils";
 import {
   deleteClientAction,
   refillClientMarkersAction,
+  resetClientPortalPinAction,
+  toggleClientPortalAction,
   updateClientFieldsAction,
   updateClientStatusAction,
 } from "@/server/actions/clients";
-import { createDocumentFromTemplateAction } from "@/server/actions/documents";
+import {
+  createDocumentFromTemplateAction,
+  toggleDocumentPortalVisibilityAction,
+} from "@/server/actions/documents";
 import type { ClientDocumentSummaryDto } from "@/server/dal/documents";
 import type {
   ActivityLogDto,
@@ -91,10 +99,20 @@ export function ClientWorkspace({
 }: ClientWorkspaceProps) {
   const router = useRouter();
   const [clientState, setClientState] = useState<ClientDetailDto>(initialClient);
+  const [documentsState, setDocumentsState] =
+    useState<ClientDocumentSummaryDto[]>(initialDocuments);
   const [statusError, setStatusError] = useState<string | null>(null);
   const [bannerMessage, setBannerMessage] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [isRefilling, setIsRefilling] = useState(false);
+  const [isTogglingPortal, setIsTogglingPortal] = useState(false);
+  const [togglingDocId, setTogglingDocId] = useState<string | null>(null);
+
+  const [resetPinOpen, setResetPinOpen] = useState(false);
+  const [isResettingPin, setIsResettingPin] = useState(false);
+  const [resetPinError, setResetPinError] = useState<string | null>(null);
+  const [newPortalPin, setNewPortalPin] = useState<string | null>(null);
+  const [copiedNewPin, setCopiedNewPin] = useState(false);
 
   const [editOpen, setEditOpen] = useState(false);
   const [editClientName, setEditClientName] = useState(initialClient.clientName);
@@ -128,7 +146,7 @@ export function ClientWorkspace({
     (field) => field.archivedAt === null && !CORE_SYSTEM_FIELD_KEYS.has(field.key),
   );
   const missingFieldValues = countMissingClientFieldValues(clientState.fieldValues, fields);
-  const docsWithMissingMarkers = initialDocuments.filter((doc) => doc.missingCount > 0);
+  const docsWithMissingMarkers = documentsState.filter((doc) => doc.missingCount > 0);
   const totalMissingMarkersInDocs = docsWithMissingMarkers.reduce(
     (sum, doc) => sum + doc.missingCount,
     0,
@@ -142,6 +160,90 @@ export function ClientWorkspace({
       setTimeout(() => setCopiedLink(false), 2000);
     } catch {
       setCopiedLink(false);
+      setBannerMessage(`Portal link: ${portalUrl}`);
+    }
+  }
+
+  async function handleTogglePortalEnabled() {
+    setStatusError(null);
+    setBannerMessage(null);
+    setIsTogglingPortal(true);
+    try {
+      const nextEnabled = !clientState.portalEnabled;
+      const result = await toggleClientPortalAction({
+        id: clientState.id,
+        enabled: nextEnabled,
+      });
+      if (!result.ok) {
+        setStatusError(result.error.message);
+        return;
+      }
+      setClientState(result.data);
+      setBannerMessage(
+        result.data.portalEnabled
+          ? "Client portal turned on."
+          : "Client portal turned off. Existing portal links now show an unavailable page.",
+      );
+      router.refresh();
+    } finally {
+      setIsTogglingPortal(false);
+    }
+  }
+
+  function openResetPinDialog() {
+    setResetPinError(null);
+    setNewPortalPin(null);
+    setCopiedNewPin(false);
+    setResetPinOpen(true);
+  }
+
+  async function handleResetPortalPin() {
+    setResetPinError(null);
+    setIsResettingPin(true);
+    try {
+      const result = await resetClientPortalPinAction({ id: clientState.id });
+      if (!result.ok) {
+        setResetPinError(result.error.message);
+        return;
+      }
+      setClientState(result.data.client);
+      setNewPortalPin(result.data.portalPin);
+      setBannerMessage("Portal PIN reset. Share the new one-time PIN securely with the client.");
+      router.refresh();
+    } finally {
+      setIsResettingPin(false);
+    }
+  }
+
+  async function handleCopyNewPin() {
+    if (!newPortalPin) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(newPortalPin);
+      setCopiedNewPin(true);
+      setTimeout(() => setCopiedNewPin(false), 2000);
+    } catch {
+      setCopiedNewPin(false);
+    }
+  }
+
+  async function handleToggleDocShowInPortal(doc: ClientDocumentSummaryDto) {
+    setStatusError(null);
+    setTogglingDocId(doc.id);
+    try {
+      const result = await toggleDocumentPortalVisibilityAction({
+        id: doc.id,
+        showInPortal: !doc.showInPortal,
+      });
+      if (!result.ok) {
+        setStatusError(result.error.message);
+        return;
+      }
+      setDocumentsState((prev) => prev.map((item) => (item.id === doc.id ? result.data : item)));
+      router.refresh();
+    } finally {
+      setTogglingDocId(null);
     }
   }
 
@@ -331,6 +433,16 @@ export function ClientWorkspace({
             ))}
           </select>
 
+          <a
+            href={`/p/${clientState.portalToken}?preview=1`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+          >
+            <ExternalLink className="size-3.5" />
+            Preview portal
+          </a>
+
           <Button
             type="button"
             variant="outline"
@@ -348,6 +460,21 @@ export function ClientWorkspace({
                 Copy portal link
               </>
             )}
+          </Button>
+
+          <Button type="button" variant="outline" size="sm" onClick={openResetPinDialog}>
+            <KeyRound className="size-3.5" />
+            Reset PIN
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isTogglingPortal}
+            onClick={() => void handleTogglePortalEnabled()}
+          >
+            {clientState.portalEnabled ? "Turn portal off" : "Turn portal on"}
           </Button>
 
           <Button type="button" variant="outline" size="sm" onClick={openEditDialog}>
@@ -433,7 +560,7 @@ export function ClientWorkspace({
 
       <Tabs defaultValue="documents" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="documents">Documents ({initialDocuments.length})</TabsTrigger>
+          <TabsTrigger value="documents">Documents ({documentsState.length})</TabsTrigger>
           <TabsTrigger value="checklist">Checklist ({checklistItems.length})</TabsTrigger>
           <TabsTrigger value="timeline">Timeline ({timelineItems.length})</TabsTrigger>
           <TabsTrigger value="fields">Fields</TabsTrigger>
@@ -452,11 +579,11 @@ export function ClientWorkspace({
               ) : null}
             </CardHeader>
             <CardContent>
-              {initialDocuments.length === 0 ? (
+              {documentsState.length === 0 ? (
                 <p className="py-6 text-sm text-zinc-500">No documents for this client yet.</p>
               ) : (
                 <ul className="divide-y divide-zinc-200">
-                  {initialDocuments.map((doc) => (
+                  {documentsState.map((doc) => (
                     <li
                       key={doc.id}
                       className="flex flex-wrap items-center justify-between gap-3 py-3"
@@ -503,12 +630,34 @@ export function ClientWorkspace({
                         </p>
                       </div>
 
-                      <Link
-                        href={`/clients/${clientState.id}/documents/${doc.id}`}
-                        className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-                      >
-                        Open
-                      </Link>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          type="button"
+                          variant={doc.showInPortal ? "secondary" : "outline"}
+                          size="sm"
+                          aria-pressed={doc.showInPortal}
+                          disabled={togglingDocId === doc.id}
+                          onClick={() => void handleToggleDocShowInPortal(doc)}
+                        >
+                          {doc.showInPortal ? (
+                            <>
+                              <EyeOff className="size-3.5" />
+                              Hide from portal
+                            </>
+                          ) : (
+                            <>
+                              <Eye className="size-3.5" />
+                              Show in portal
+                            </>
+                          )}
+                        </Button>
+                        <Link
+                          href={`/clients/${clientState.id}/documents/${doc.id}`}
+                          className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                        >
+                          Open
+                        </Link>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -815,6 +964,64 @@ export function ClientWorkspace({
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={resetPinOpen} onOpenChange={setResetPinOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Reset portal PIN</DialogTitle>
+            <DialogDescription>
+              Generates a new random 6-digit PIN for {clientState.clientName} and clears any failed
+              attempt lock immediately. The previous PIN stops working right away.
+            </DialogDescription>
+          </DialogHeader>
+
+          {newPortalPin ? (
+            <div className="space-y-3 py-2">
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-center">
+                <p className="text-xs font-medium text-emerald-800 uppercase">New portal PIN</p>
+                <p
+                  data-testid="reset-portal-pin-value"
+                  className="mt-1 font-mono text-2xl font-bold tracking-widest text-emerald-950"
+                >
+                  {newPortalPin}
+                </p>
+                <p className="mt-1 text-xs text-emerald-800">
+                  Shown once only. We store only a salted scrypt hash.
+                </p>
+              </div>
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => void handleCopyNewPin()}>
+                  <Copy className="size-3.5" />
+                  {copiedNewPin ? "Copied PIN" : "Copy PIN"}
+                </Button>
+                <Button type="button" onClick={() => setResetPinOpen(false)}>
+                  Done
+                </Button>
+              </DialogFooter>
+            </div>
+          ) : (
+            <div className="space-y-3 py-2">
+              {resetPinError ? (
+                <p role="alert" className="text-sm text-red-600">
+                  {resetPinError}
+                </p>
+              ) : null}
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setResetPinOpen(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  disabled={isResettingPin}
+                  onClick={() => void handleResetPortalPin()}
+                >
+                  {isResettingPin ? "Resetting..." : "Generate new PIN"}
+                </Button>
+              </DialogFooter>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>
