@@ -1,2 +1,3 @@
-// Database schema definitions (Better Auth tables + app tables added in M2).
+// Database schema definitions (Better Auth + application tables).
 export * from "./auth-schema";
+export * from "./app-schema";
