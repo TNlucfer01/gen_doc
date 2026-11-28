@@ -85,6 +85,7 @@ export async function seedStarterContent(database: Database = db): Promise<SeedR
         label: item.label,
         dueOffsetMinutes: item.dueOffsetMinutes,
         templateId: item.templateId,
+        marker: item.marker ?? null,
         sort: item.sort,
       })),
     )

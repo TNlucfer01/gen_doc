@@ -102,6 +102,7 @@ export const checklistTemplateItem = pgTable("checklist_template_item", {
   label: text("label").notNull(),
   dueOffsetMinutes: integer("due_offset_minutes").notNull(),
   templateId: uuid("template_id").references(() => template.id, { onDelete: "set null" }),
+  marker: text("marker"),
   sort: integer("sort").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
@@ -209,6 +210,7 @@ export const clientChecklistItem = pgTable(
     doneAt: timestamp("done_at", { withTimezone: true }),
     doneBy: text("done_by").references(() => user.id, { onDelete: "set null" }),
     documentId: uuid("document_id").references(() => clientDocument.id, { onDelete: "set null" }),
+    marker: text("marker"),
     sort: integer("sort").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })

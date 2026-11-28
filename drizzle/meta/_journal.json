@@ -15,6 +15,13 @@
       "when": 1795870538233,
       "tag": "0001_nebulous_fallen_one",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795882399768,
+      "tag": "0002_harsh_talon",
+      "breakpoints": true
     }
   ]
 }

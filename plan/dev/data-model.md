@@ -46,6 +46,7 @@ All tables: `id uuid pk default gen_random_uuid()`, `created_at timestamptz defa
 | label | text not null | |
 | due_offset_minutes | int not null | default 60 (first_hour), 10080 (first_week) (D-020) |
 | template_id | uuid null fk template | "open document" shortcut |
+| marker | text null | optional semantic marker (`agreement_signed`, `deposit_paid`) for dashboard badges and auto-tick (F-02, F-14) |
 | sort | int | |
 
 ## timeline_template_item (F-12, D-029)
@@ -104,6 +105,7 @@ Index: `(client_id)`.
 | done_at | timestamptz null |
 | done_by | fk user null |
 | document_id | fk client_document null |
+| marker | text null |
 | sort | int |
 Indexes: `(client_id)`; partial `(due_at) where done_at is null` for v2 alerts (D-034).
 

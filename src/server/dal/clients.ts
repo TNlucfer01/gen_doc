@@ -219,6 +219,7 @@ export async function createClient(
           label: item.label,
           dueAt: addMinutes(saidYesDate, item.dueOffsetMinutes),
           documentId: item.templateId ? (docIdByTemplateId.get(item.templateId) ?? null) : null,
+          marker: item.marker ?? null,
           sort: item.sort,
         })),
       );

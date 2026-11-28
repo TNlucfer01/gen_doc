@@ -60,6 +60,7 @@ export interface ChecklistTemplateItemDto {
   label: string;
   dueOffsetMinutes: number;
   templateId: string | null;
+  marker: string | null;
   sort: number;
 }
 
@@ -110,6 +111,7 @@ export interface ClientChecklistItemDto {
   doneAt: string | null;
   doneBy: string | null;
   documentId: string | null;
+  marker: string | null;
   sort: number;
 }
 
@@ -185,6 +187,7 @@ export function toChecklistTemplateItemDto(
     label: row.label,
     dueOffsetMinutes: row.dueOffsetMinutes,
     templateId: row.templateId,
+    marker: row.marker,
     sort: row.sort,
   };
 }
@@ -250,6 +253,7 @@ export function toClientChecklistItemDto(
     doneAt: row.doneAt ? row.doneAt.toISOString() : null,
     doneBy: row.doneBy,
     documentId: row.documentId,
+    marker: row.marker,
     sort: row.sort,
   };
 }
