@@ -2,6 +2,7 @@ import { ArrowLeft, CheckCircle2, Download } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AgreementAcceptForm } from "@/components/portal/agreement-accept-form";
 import { PortalDocContent } from "@/components/portal/portal-doc-content";
 import { PortalPinScreen } from "@/components/portal/portal-pin-screen";
 import { Badge } from "@/components/ui/badge";
@@ -105,6 +106,7 @@ export default async function PortalDocumentPage({
               <p className="font-semibold">Accepted by {loaded.document.acceptance.typedName}</p>
               <p className="text-xs text-emerald-800">
                 Recorded on {formatIstDateTime(loaded.document.acceptance.acceptedAt)}
+                {loaded.document.acceptance.ip ? ` · IP ${loaded.document.acceptance.ip}` : ""}
               </p>
             </div>
           </div>
@@ -115,6 +117,22 @@ export default async function PortalDocumentPage({
             <PortalDocContent doc={loaded.document.content} />
           </CardContent>
         </Card>
+
+        {loaded.document.kind === "agreement" && !loaded.document.acceptance ? (
+          isFounderPreview ? (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              Founder preview: the client acceptance signature form appears here when the client
+              signs in with their portal PIN.
+            </div>
+          ) : (
+            <AgreementAcceptForm
+              token={gate.token}
+              documentId={loaded.document.id}
+              documentUpdatedAt={loaded.document.updatedAt}
+              brandColor={loaded.brand.brandColor}
+            />
+          )
+        ) : null}
       </main>
     </div>
   );

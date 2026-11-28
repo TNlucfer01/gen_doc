@@ -14,6 +14,22 @@ export const verifyPortalPinSchema = z.object({
 
 export type VerifyPortalPinInput = z.infer<typeof verifyPortalPinSchema>;
 
+export const acceptAgreementSchema = z.object({
+  token: z.string().trim().min(10, "Invalid portal link.").max(128),
+  documentId: z.string().uuid("Invalid document id."),
+  typedName: z
+    .string()
+    .trim()
+    .min(2, "Please type your full name (at least 2 characters).")
+    .max(100, "Full name must be 100 characters or fewer."),
+  agreed: z.boolean().refine((val): val is true => val === true, {
+    message: 'Please tick "I have read and agree" to continue.',
+  }),
+  expectedUpdatedAt: z.string().trim().min(1, "Document timestamp is required."),
+});
+
+export type AcceptAgreementInput = z.infer<typeof acceptAgreementSchema>;
+
 export function getRemainingLockMinutes(
   pinLockedUntil: Date | string | null | undefined,
   now = new Date(),

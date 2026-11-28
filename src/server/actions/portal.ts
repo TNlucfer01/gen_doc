@@ -1,14 +1,26 @@
 "use server";
 
-import { cookies } from "next/headers";
-import { verifyPortalPinSchema, type VerifyPortalPinInput } from "@/lib/portal";
+import { revalidatePath } from "next/cache";
+import { cookies, headers } from "next/headers";
+import {
+  acceptAgreementSchema,
+  verifyPortalPinSchema,
+  type AcceptAgreementInput,
+  type VerifyPortalPinInput,
+} from "@/lib/portal";
 import {
   PORTAL_SESSION_COOKIE_NAME,
   PORTAL_SESSION_MAX_AGE_SECONDS,
   createPortalSessionCookieValue,
+  verifyPortalSessionCookieValue,
 } from "@/lib/portal-cookie";
 import { actionFailure, actionSuccess, toActionError, type ActionResult } from "@/server/dal/_auth";
-import { verifyPortalPinAttempt } from "@/server/dal/portal";
+import { getPortalGateByToken, verifyPortalPinAttempt } from "@/server/dal/portal";
+import {
+  acceptPortalAgreement,
+  normalizePortalRequestIp,
+  type AcceptPortalAgreementResult,
+} from "@/server/dal/portal-agreement";
 
 export async function unlockPortalWithPinAction(
   rawInput: VerifyPortalPinInput,
@@ -49,5 +61,49 @@ export async function unlockPortalWithPinAction(
     return actionSuccess({ unlocked: true });
   } catch (error) {
     return toActionError(error, "portal.unlockPin");
+  }
+}
+
+export async function acceptPortalAgreementAction(
+  rawInput: AcceptAgreementInput,
+): Promise<ActionResult<AcceptPortalAgreementResult>> {
+  try {
+    const parsed = acceptAgreementSchema.parse(rawInput);
+
+    const gate = await getPortalGateByToken(parsed.token);
+    if (!gate) {
+      return actionFailure("NOT_FOUND", "This portal link is not available.");
+    }
+
+    const cookieStore = await cookies();
+    const rawCookie = cookieStore.get(PORTAL_SESSION_COOKIE_NAME)?.value;
+    if (!verifyPortalSessionCookieValue(rawCookie, gate.clientId, gate.token)) {
+      return actionFailure("UNAUTHENTICATED", "Please verify your portal PIN first.");
+    }
+
+    const requestHeaders = await headers();
+    const ip = normalizePortalRequestIp(
+      requestHeaders.get("x-nf-client-connection-ip") ?? requestHeaders.get("x-forwarded-for"),
+    );
+    const userAgent = requestHeaders.get("user-agent")?.slice(0, 500) ?? null;
+
+    const result = await acceptPortalAgreement({
+      token: parsed.token,
+      documentId: parsed.documentId,
+      typedName: parsed.typedName,
+      agreed: true,
+      expectedUpdatedAt: parsed.expectedUpdatedAt,
+      ip,
+      userAgent,
+    });
+
+    revalidatePath(`/p/${parsed.token}`);
+    revalidatePath(`/p/${parsed.token}/documents/${parsed.documentId}`);
+    revalidatePath(`/clients/${result.clientId}`);
+    revalidatePath("/");
+
+    return actionSuccess(result);
+  } catch (error) {
+    return toActionError(error, "portal.acceptAgreement");
   }
 }
