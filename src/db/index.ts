@@ -29,9 +29,7 @@ export type TransactionDb = Parameters<
  * Runs an interactive transaction over a request-scoped Neon WebSocket Pool
  * and closes the pool immediately afterwards.
  */
-export async function withTransaction<T>(
-  fn: (tx: TransactionDb) => Promise<T>,
-): Promise<T> {
+export async function withTransaction<T>(fn: (tx: TransactionDb) => Promise<T>): Promise<T> {
   const pool = new Pool({ connectionString: getConnectionString() });
   const txDb = drizzleServerless(pool, { schema });
   try {
