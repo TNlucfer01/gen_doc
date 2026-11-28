@@ -14,19 +14,29 @@ import {
   template,
   timelineTemplateItem,
 } from "@/db/app-schema";
-import { validateDynamicClientFields, type CreateClientInput } from "@/lib/clients";
+import {
+  validateDynamicClientFields,
+  type CreateClientInput,
+  type DeleteClientInput,
+  type UpdateClientFieldsInput,
+  type UpdateClientStatusInput,
+} from "@/lib/clients";
 import { generatePortalPin, generatePortalToken, hashPortalPin } from "@/lib/portal-pin";
-import { fillTemplateDoc } from "@/lib/render/fill";
+import { fillTemplateDoc, refillMissingMarkersInDoc } from "@/lib/render/fill";
 import { addDaysToIsoDate, addMinutes, parseDateValue } from "@/lib/time";
 import { sanitizeTiptapDoc } from "@/lib/tiptap/schema";
 import { DalError, requireDalFounderSession } from "./_auth";
 import { logActivity } from "./activity";
 import {
+  toClientChecklistItemDto,
   toClientDetailDto,
   toClientSummaryDto,
+  toClientTimelineItemDto,
   toFieldDefinitionDto,
+  type ClientChecklistItemDto,
   type ClientDetailDto,
   type ClientSummaryDto,
+  type ClientTimelineItemDto,
 } from "./dto";
 
 const uuidSchema = z.string().uuid();
@@ -243,4 +253,281 @@ export async function createClient(
     portalUrl,
     generatedDocumentsCount: createdResult.generatedDocumentsCount,
   };
+}
+
+export async function listClientTimeline(clientId: string): Promise<ClientTimelineItemDto[]> {
+  await requireDalFounderSession();
+
+  const parsed = uuidSchema.safeParse(clientId);
+  if (!parsed.success) {
+    return [];
+  }
+
+  const rows = await db
+    .select()
+    .from(clientTimelineItem)
+    .where(eq(clientTimelineItem.clientId, parsed.data))
+    .orderBy(asc(clientTimelineItem.sort), asc(clientTimelineItem.date));
+
+  return rows.map(toClientTimelineItemDto);
+}
+
+export async function listClientChecklist(clientId: string): Promise<ClientChecklistItemDto[]> {
+  await requireDalFounderSession();
+
+  const parsed = uuidSchema.safeParse(clientId);
+  if (!parsed.success) {
+    return [];
+  }
+
+  const rows = await db
+    .select()
+    .from(clientChecklistItem)
+    .where(eq(clientChecklistItem.clientId, parsed.data))
+    .orderBy(asc(clientChecklistItem.sort));
+
+  return rows.map(toClientChecklistItemDto);
+}
+
+export async function updateClientFields(
+  input: UpdateClientFieldsInput,
+  baseUrl: string,
+): Promise<{ client: ClientDetailDto; refilledDocumentsCount: number }> {
+  const session = await requireDalFounderSession();
+
+  const [existing] = await db.select().from(client).where(eq(client.id, input.id)).limit(1);
+  if (!existing) {
+    throw new DalError("NOT_FOUND", "Client not found.");
+  }
+
+  const saidYesDate = parseDateValue(input.saidYesAt);
+  if (!saidYesDate) {
+    throw new DalError("VALIDATION", "Said yes date & time is invalid.", {
+      saidYesAt: ["Please enter a valid date and time."],
+    });
+  }
+
+  const startDateObj = parseDateValue(input.startDate);
+  if (!startDateObj) {
+    throw new DalError("VALIDATION", "Start date is invalid.", {
+      startDate: ["Please enter a valid YYYY-MM-DD start date."],
+    });
+  }
+
+  const allFieldRows = await db
+    .select()
+    .from(fieldDefinition)
+    .orderBy(asc(fieldDefinition.sort), asc(fieldDefinition.key));
+  const allFields = allFieldRows.map(toFieldDefinitionDto);
+
+  const dynamicValidation = validateDynamicClientFields(input.fieldValues, allFields);
+  if (!dynamicValidation.ok) {
+    const firstMsg =
+      Object.values(dynamicValidation.fieldErrors)[0]?.[0] ?? "Please check the required fields.";
+    throw new DalError("VALIDATION", firstMsg, dynamicValidation.fieldErrors);
+  }
+
+  const normalizedBaseUrl = baseUrl.replace(/\/+$/, "");
+  const portalUrl = `${normalizedBaseUrl}/p/${existing.portalToken}`;
+
+  const mergedFieldValues: Record<string, string> = { ...existing.fieldValues };
+  for (const field of allFields) {
+    const submitted = input.fieldValues[field.key];
+    if (typeof submitted === "string") {
+      mergedFieldValues[field.key] = submitted.trim();
+    }
+  }
+  mergedFieldValues.client_name = input.clientName;
+  mergedFieldValues.project_name = input.projectName;
+  mergedFieldValues.said_yes_at = saidYesDate.toISOString();
+  mergedFieldValues.start_date = input.startDate;
+  mergedFieldValues.portal_link = portalUrl;
+
+  return withTransaction(async (tx) => {
+    const [updated] = await tx
+      .update(client)
+      .set({
+        clientName: input.clientName,
+        projectName: input.projectName,
+        saidYesAt: saidYesDate,
+        startDate: input.startDate,
+        fieldValues: mergedFieldValues,
+      })
+      .where(eq(client.id, existing.id))
+      .returning();
+
+    if (!updated) {
+      throw new DalError("CONFLICT", "Failed to update client fields.");
+    }
+
+    let refilledDocumentsCount = 0;
+    if (input.refillMissingMarkers) {
+      const unlockedDocs = await tx
+        .select()
+        .from(clientDocument)
+        .where(and(eq(clientDocument.clientId, existing.id), isNull(clientDocument.lockedAt)));
+
+      for (const docRow of unlockedDocs) {
+        const refilled = refillMissingMarkersInDoc(sanitizeTiptapDoc(docRow.content), {
+          fields: allFields,
+          values: mergedFieldValues,
+        });
+        if (refilled.replacedCount > 0) {
+          await tx
+            .update(clientDocument)
+            .set({
+              content: refilled.doc as unknown as Record<string, unknown>,
+              updatedBy: session.user.id,
+            })
+            .where(eq(clientDocument.id, docRow.id));
+          refilledDocumentsCount++;
+        }
+      }
+    }
+
+    await logActivity(
+      {
+        clientId: updated.id,
+        actorType: "user",
+        actorUserId: session.user.id,
+        action: "client.fields_updated",
+        targetType: "client",
+        targetId: updated.id,
+        meta: { refilledDocumentsCount },
+      },
+      tx,
+    );
+
+    return {
+      client: toClientDetailDto(updated),
+      refilledDocumentsCount,
+    };
+  });
+}
+
+export async function refillClientMissingMarkers(
+  clientId: string,
+): Promise<{ refilledDocumentsCount: number }> {
+  const session = await requireDalFounderSession();
+
+  const parsed = uuidSchema.safeParse(clientId);
+  if (!parsed.success) {
+    throw new DalError("NOT_FOUND", "Client not found.");
+  }
+
+  const [existing] = await db.select().from(client).where(eq(client.id, parsed.data)).limit(1);
+  if (!existing) {
+    throw new DalError("NOT_FOUND", "Client not found.");
+  }
+
+  const allFieldRows = await db
+    .select()
+    .from(fieldDefinition)
+    .orderBy(asc(fieldDefinition.sort), asc(fieldDefinition.key));
+  const allFields = allFieldRows.map(toFieldDefinitionDto);
+
+  return withTransaction(async (tx) => {
+    const unlockedDocs = await tx
+      .select()
+      .from(clientDocument)
+      .where(and(eq(clientDocument.clientId, existing.id), isNull(clientDocument.lockedAt)));
+
+    let refilledDocumentsCount = 0;
+    for (const docRow of unlockedDocs) {
+      const refilled = refillMissingMarkersInDoc(sanitizeTiptapDoc(docRow.content), {
+        fields: allFields,
+        values: existing.fieldValues,
+      });
+      if (refilled.replacedCount > 0) {
+        await tx
+          .update(clientDocument)
+          .set({
+            content: refilled.doc as unknown as Record<string, unknown>,
+            updatedBy: session.user.id,
+          })
+          .where(eq(clientDocument.id, docRow.id));
+        refilledDocumentsCount++;
+      }
+    }
+
+    if (refilledDocumentsCount > 0) {
+      await logActivity(
+        {
+          clientId: existing.id,
+          actorType: "user",
+          actorUserId: session.user.id,
+          action: "client.markers_refilled",
+          targetType: "client",
+          targetId: existing.id,
+          meta: { refilledDocumentsCount },
+        },
+        tx,
+      );
+    }
+
+    return { refilledDocumentsCount };
+  });
+}
+
+export async function updateClientStatus(input: UpdateClientStatusInput): Promise<ClientDetailDto> {
+  const session = await requireDalFounderSession();
+
+  const [existing] = await db.select().from(client).where(eq(client.id, input.id)).limit(1);
+  if (!existing) {
+    throw new DalError("NOT_FOUND", "Client not found.");
+  }
+
+  const [updated] = await db
+    .update(client)
+    .set({
+      status: input.status,
+      archivedAt: input.status === "archived" ? new Date() : null,
+    })
+    .where(eq(client.id, existing.id))
+    .returning();
+
+  if (!updated) {
+    throw new DalError("CONFLICT", "Failed to update client status.");
+  }
+
+  await logActivity({
+    clientId: updated.id,
+    actorType: "user",
+    actorUserId: session.user.id,
+    action: "client.status_changed",
+    targetType: "client",
+    targetId: updated.id,
+    meta: { from: existing.status, to: updated.status },
+  });
+
+  return toClientDetailDto(updated);
+}
+
+export async function deleteClient(input: DeleteClientInput): Promise<{ id: string }> {
+  const session = await requireDalFounderSession();
+
+  const [existing] = await db.select().from(client).where(eq(client.id, input.id)).limit(1);
+  if (!existing) {
+    throw new DalError("NOT_FOUND", "Client not found.");
+  }
+
+  if (input.confirmName.trim() !== existing.clientName.trim()) {
+    throw new DalError("VALIDATION", "Typed name does not match the client name.", {
+      confirmName: [`Please type "${existing.clientName}" exactly to confirm deletion.`],
+    });
+  }
+
+  await db.delete(client).where(eq(client.id, existing.id));
+
+  await logActivity({
+    clientId: null,
+    actorType: "user",
+    actorUserId: session.user.id,
+    action: "client.deleted",
+    targetType: "client",
+    targetId: existing.id,
+    meta: { clientName: existing.clientName, projectName: existing.projectName },
+  });
+
+  return { id: existing.id };
 }

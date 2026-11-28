@@ -107,6 +107,63 @@ export function validateDynamicClientFields(
   return Object.keys(fieldErrors).length === 0 ? { ok: true } : { ok: false, fieldErrors };
 }
 
+export const updateClientFieldsSchema = z.object({
+  id: z.string().uuid("Invalid client id."),
+  clientName: z
+    .string()
+    .trim()
+    .min(1, "Client name is required.")
+    .max(120, "Client name must be 120 characters or fewer."),
+  projectName: z
+    .string()
+    .trim()
+    .min(1, "Project name is required.")
+    .max(120, "Project name must be 120 characters or fewer."),
+  saidYesAt: z.string().trim().min(1, "Said yes date & time is required."),
+  startDate: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Start date must use YYYY-MM-DD format."),
+  fieldValues: z.record(z.string(), z.string().max(5000)).default({}),
+  refillMissingMarkers: z.boolean().default(false),
+});
+
+export const refillClientMarkersSchema = z.object({
+  id: z.string().uuid("Invalid client id."),
+});
+
+export const updateClientStatusSchema = z.object({
+  id: z.string().uuid("Invalid client id."),
+  status: z.enum(CLIENT_STATUSES),
+});
+
+export const deleteClientSchema = z.object({
+  id: z.string().uuid("Invalid client id."),
+  confirmName: z.string().trim().min(1, "Please type the client name to confirm deletion."),
+});
+
+export type UpdateClientFieldsInput = z.infer<typeof updateClientFieldsSchema>;
+export type RefillClientMarkersInput = z.infer<typeof refillClientMarkersSchema>;
+export type UpdateClientStatusInput = z.infer<typeof updateClientStatusSchema>;
+export type DeleteClientInput = z.infer<typeof deleteClientSchema>;
+
+export function countMissingClientFieldValues(
+  fieldValues: Record<string, string | undefined>,
+  fields: ReadonlyArray<Pick<FieldDefinitionDto, "key" | "label" | "archivedAt">>,
+): Array<{ key: string; label: string }> {
+  const missing: Array<{ key: string; label: string }> = [];
+  for (const field of fields) {
+    if (field.archivedAt !== null || CORE_SYSTEM_FIELD_KEYS.has(field.key)) {
+      continue;
+    }
+    const raw = fieldValues[field.key]?.trim() ?? "";
+    if (!raw) {
+      missing.push({ key: field.key, label: field.label });
+    }
+  }
+  return missing;
+}
+
 export function resolveAppBaseUrl(requestOrigin?: string | null): string {
   const candidate =
     process.env.BETTER_AUTH_URL ??
