@@ -97,7 +97,7 @@ export function PortalPinScreen({
                 placeholder="6-digit PIN"
                 value={pin}
                 onChange={(event) => setPin(event.target.value.replace(/\D/g, ""))}
-                className="text-center font-mono text-lg tracking-[0.35em]"
+                className="min-h-11 text-center font-mono text-lg tracking-[0.35em]"
                 required
               />
             </div>
@@ -111,7 +111,7 @@ export function PortalPinScreen({
               </div>
             ) : null}
 
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
+            <Button type="submit" className="min-h-11 w-full" disabled={isSubmitting}>
               {isSubmitting ? "Verifying..." : "Unlock portal"}
             </Button>
           </form>

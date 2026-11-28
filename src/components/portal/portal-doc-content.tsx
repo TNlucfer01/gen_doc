@@ -184,7 +184,7 @@ function renderBlock(node: TiptapNode, keyPrefix: string): ReactNode {
 
 export function PortalDocContent({ doc }: { doc: TiptapDoc }) {
   return (
-    <div className="space-y-1 text-sm sm:text-base">
+    <div className="space-y-1 text-base leading-relaxed">
       {doc.content.map((node, idx) => renderBlock(node, `pdoc-${idx}`))}
     </div>
   );

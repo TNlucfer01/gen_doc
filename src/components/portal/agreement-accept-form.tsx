@@ -86,17 +86,17 @@ export function AgreementAcceptForm({
               placeholder="e.g. Riya Sharma"
               maxLength={100}
               disabled={isSubmitting}
+              className="min-h-11 text-base"
               required
             />
           </div>
 
-          <label className="flex items-start gap-2.5 text-sm text-zinc-800">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base text-zinc-800">
             <Checkbox
               id="agreement-agree-checkbox"
               checked={agreed}
               onCheckedChange={(checked) => setAgreed(Boolean(checked))}
               disabled={isSubmitting}
-              className="mt-0.5"
             />
             <span>I have read and agree</span>
           </label>
@@ -111,7 +111,7 @@ export function AgreementAcceptForm({
             type="submit"
             disabled={isSubmitting}
             style={{ backgroundColor: brandColor }}
-            className="text-white"
+            className="min-h-11 w-full text-white sm:w-auto"
           >
             {isSubmitting ? "Recording acceptance..." : "Accept & Lock Agreement"}
           </Button>

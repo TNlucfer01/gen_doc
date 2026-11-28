@@ -85,7 +85,10 @@ export function PortalHomeView({ workspace, isFounderPreview, todayIso }: Portal
                   </div>
                   <Link
                     href={`/p/${workspace.token}/documents/${workspace.pendingAgreement.id}${previewSuffix}`}
-                    className={cn(buttonVariants({ variant: "default", size: "sm" }))}
+                    className={cn(
+                      buttonVariants({ variant: "default", size: "sm" }),
+                      "min-h-11 px-4",
+                    )}
                   >
                     Review & accept
                   </Link>
@@ -110,7 +113,10 @@ export function PortalHomeView({ workspace, isFounderPreview, todayIso }: Portal
                     href={workspace.bookingLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                    className={cn(
+                      buttonVariants({ variant: "outline", size: "sm" }),
+                      "min-h-11 px-4",
+                    )}
                   >
                     Open booking page
                   </a>
@@ -202,14 +208,20 @@ export function PortalHomeView({ workspace, isFounderPreview, todayIso }: Portal
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href={`/p/${workspace.token}/documents/${doc.id}${previewSuffix}`}
-                        className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                        className={cn(
+                          buttonVariants({ variant: "outline", size: "sm" }),
+                          "min-h-11 px-4",
+                        )}
                       >
                         Open
                       </Link>
                       <a
                         href={`/p/${workspace.token}/documents/${doc.id}/pdf${previewSuffix}`}
                         download
-                        className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+                        className={cn(
+                          buttonVariants({ variant: "ghost", size: "sm" }),
+                          "min-h-11 px-4",
+                        )}
                       >
                         <Download className="size-3.5" />
                         PDF
@@ -224,9 +236,25 @@ export function PortalHomeView({ workspace, isFounderPreview, todayIso }: Portal
       </main>
 
       <footer className="mt-10 border-t border-zinc-200 bg-white">
-        <div className="mx-auto max-w-3xl space-y-2 px-4 py-6 text-xs text-zinc-500 sm:px-6">
+        <div className="mx-auto max-w-3xl space-y-2 px-4 py-6 text-xs text-zinc-600 sm:px-6">
           {contactParts.length > 0 ? (
-            <p className="font-medium text-zinc-700">{contactParts.join(" · ")}</p>
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-zinc-800">
+              {brand.contactEmail ? (
+                <a href={`mailto:${brand.contactEmail}`} className="underline hover:text-zinc-950">
+                  {brand.contactEmail}
+                </a>
+              ) : null}
+              {brand.contactEmail && brand.contactPhone ? <span aria-hidden="true">·</span> : null}
+              {brand.contactPhone ? (
+                <a href={`tel:${brand.contactPhone}`} className="underline hover:text-zinc-950">
+                  {brand.contactPhone}
+                </a>
+              ) : null}
+              {(brand.contactEmail || brand.contactPhone) && brand.address ? (
+                <span aria-hidden="true">·</span>
+              ) : null}
+              {brand.address ? <span>{brand.address}</span> : null}
+            </p>
           ) : null}
           <p className="flex items-start gap-1.5">
             <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-zinc-400" />

@@ -1,6 +1,21 @@
-import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
 
-test("login screen supports keyboard navigation and has accessible labels & landmarks (T-M4-01)", async ({
+async function expectNoSeriousAxeViolations(page: Page, contextLabel: string) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+
+  const seriousOrCritical = results.violations.filter(
+    (violation) => violation.impact === "serious" || violation.impact === "critical",
+  );
+  expect(
+    seriousOrCritical,
+    `Serious/critical axe violations on ${contextLabel}: ${JSON.stringify(seriousOrCritical, null, 2)}`,
+  ).toEqual([]);
+}
+
+test("login screen passes axe WCAG 2.2 AA scan & keyboard navigation (T-M4-01)", async ({
   page,
 }) => {
   const pageErrors: string[] = [];
@@ -16,10 +31,11 @@ test("login screen supports keyboard navigation and has accessible labels & land
   await googleButton.focus();
   await expect(googleButton).toBeFocused();
 
+  await expectNoSeriousAxeViolations(page, "/login");
   expect(pageErrors).toEqual([]);
 });
 
-test("critical journey: new client -> welcome PDF -> portal PIN -> agreement acceptance -> dashboard badge (T-M3-09)", async ({
+test("critical journey: new client -> welcome PDF -> portal PIN -> agreement acceptance -> dashboard badge + axe checks (T-M3-09, T-M4-01)", async ({
   page,
   context,
 }) => {
@@ -38,6 +54,9 @@ test("critical journey: new client -> welcome PDF -> portal PIN -> agreement acc
     },
   ]);
 
+  await page.goto("/");
+  await expectNoSeriousAxeViolations(page, "dashboard");
+
   await page.goto("/clients/new");
   await page.getByLabel(/client name/i).fill("E2E Acme Corp");
   await page.getByLabel(/project name/i).fill("Onboarding Launch");
@@ -52,6 +71,8 @@ test("critical journey: new client -> welcome PDF -> portal PIN -> agreement acc
   expect(portalUrl).toContain("/p/");
 
   await page.getByRole("link", { name: /open client workspace/i }).click();
+  await expectNoSeriousAxeViolations(page, "client workspace");
+
   await page
     .getByRole("link", { name: /welcome document/i })
     .first()
@@ -65,6 +86,7 @@ test("critical journey: new client -> welcome PDF -> portal PIN -> agreement acc
   await page.goto(portalUrl);
   await page.getByLabel(/portal pin/i).fill(portalPin);
   await page.getByRole("button", { name: /unlock portal/i }).click();
+  await expectNoSeriousAxeViolations(page, "client portal home");
 
   await page.getByRole("link", { name: /service agreement/i }).click();
   await page.getByLabel(/full name/i).fill("E2E Signer");

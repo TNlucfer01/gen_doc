@@ -63,7 +63,7 @@ export default async function PortalDocumentPage({
   const previewSuffix = isFounderPreview ? "?preview=1" : "";
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900">
+    <div className="min-h-screen overflow-x-hidden bg-zinc-50 text-zinc-900">
       <header
         className="border-b border-zinc-200 bg-white"
         style={{ borderTopWidth: 4, borderTopColor: loaded.brand.brandColor }}
@@ -71,7 +71,7 @@ export default async function PortalDocumentPage({
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <Link
             href={`/p/${gate.token}${previewSuffix}`}
-            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "min-h-11 px-4")}
           >
             <ArrowLeft className="size-3.5" />
             Back to portal
@@ -80,7 +80,7 @@ export default async function PortalDocumentPage({
           <a
             href={`/p/${gate.token}/documents/${loaded.document.id}/pdf${previewSuffix}`}
             download
-            className={cn(buttonVariants({ variant: "default", size: "sm" }))}
+            className={cn(buttonVariants({ variant: "default", size: "sm" }), "min-h-11 px-4")}
           >
             <Download className="size-3.5" />
             Download PDF
