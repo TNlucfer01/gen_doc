@@ -8,7 +8,7 @@ Client demo: create a test client and download its filled Welcome Document as PD
 - [x] T-M2-03 · Founder app shell: sidebar (Dashboard, Clients, Templates, Settings), user menu, shadcn/ui setup. Refs: ux/sitemap-and-screens.md. Done when: navigation works on desktop.
 - [x] T-M2-04 · Settings & branding page + logo upload/text-mark. Refs: F-11. Done when: TC-F11-01..03 pass.
 - [x] T-M2-05 · Fields page (CRUD, reorder, system fields protected). Refs: F-09. Done when: TC-F09-02 passes.
-- [ ] T-M2-06 · Tiptap editor component: toolbar, tables, links, `field` node, `{{` suggestion menu, autosave, paste sanitising, allowed-node validator shared with server. Refs: F-09. Done when: TC-F09-01, TC-F09-04 pass.
+- [x] T-M2-06 · Tiptap editor component: toolbar, tables, links, `field` node, `{{` suggestion menu, autosave, paste sanitising, allowed-node validator shared with server. Refs: F-09. Done when: TC-F09-01, TC-F09-04 pass.
 - [ ] T-M2-07 · Templates list + editor page (create/duplicate/archive/reorder, flags). Refs: F-09. Done when: templates persist and reload correctly.
 - [ ] T-M2-08 · Seed starter content (D-036): fields, templates (agreement, invoice, welcome, portal intro, booking msg, confirmation msg, agenda+discovery questions, notes, recap msg, project plan, asset request msg, progress update), checklist (master doc items with markers), timeline. Refs: F-02..F-08, F-12. Done when: TC-F09-05 passes; founders review the text (A-11).
 - [ ] T-M2-09 · `lib/render/fill.ts` (field values → text, formatting per type, IST dates, ₹, `timeline` block, missing markers) with unit tests. Refs: F-09 rules, F-04 rule 1. Done when: TC-F09-06 passes.
