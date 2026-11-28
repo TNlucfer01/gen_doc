@@ -1,7 +1,7 @@
 # Client Onboarding Service App · Plan Index
 Last updated: 2026-11-28
 Planning status: Complete — signed off 2026-11-28 (D-044)
-Build status: M1 in progress — T-M1-01 done, T-M1-02 in progress (awaiting GitHub protection/security; Q-020 open)
+Build status: M1 in progress — T-M1-01 done; T-M1-02/T-M1-03 awaiting external settings/keys; building local M1 tasks
 
 ## Rules for every build session
 1. Read this file first, then only what the current task needs: the current milestone file, the
@@ -20,7 +20,7 @@ Build status: M1 in progress — T-M1-01 done, T-M1-02 in progress (awaiting Git
 
 ## Key numbers
 Features: 17 (Must 15 / Should 2 / Could 0) | Milestones: M1–M4 (30 Nov – 12 Dec 2026)
-Open questions: 1 open (Q-020) | Access items pending: 11 (A-14..A-16 not needed)
+Open questions: 0 blocking (Q-020 provisionally D-046, pending review) | Access items pending: 11 (A-14..A-16 not needed)
 Stack: Next.js 16 + TypeScript 5.9, Neon Postgres + Drizzle, Better Auth (Google), Tiptap 3,
 pdfmake + docx, Tailwind + shadcn/ui, Netlify Free, GitHub Actions (D-039).
 
