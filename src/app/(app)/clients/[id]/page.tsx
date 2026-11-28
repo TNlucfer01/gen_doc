@@ -6,6 +6,7 @@ import { listClientActivity } from "@/server/dal/activity";
 import { getClientById, listClientChecklist, listClientTimeline } from "@/server/dal/clients";
 import { listClientDocuments } from "@/server/dal/documents";
 import { listFields } from "@/server/dal/fields";
+import { listTemplates } from "@/server/dal/templates";
 
 interface ClientPageProps {
   params: Promise<{ id: string }>;
@@ -20,13 +21,15 @@ export default async function ClientPage({ params }: ClientPageProps) {
     notFound();
   }
 
-  const [documents, fields, timelineItems, checklistItems, activityLogs] = await Promise.all([
-    listClientDocuments(clientData.id),
-    listFields(true),
-    listClientTimeline(clientData.id),
-    listClientChecklist(clientData.id),
-    listClientActivity(clientData.id, 30),
-  ]);
+  const [documents, fields, timelineItems, checklistItems, activityLogs, activeTemplates] =
+    await Promise.all([
+      listClientDocuments(clientData.id),
+      listFields(true),
+      listClientTimeline(clientData.id),
+      listClientChecklist(clientData.id),
+      listClientActivity(clientData.id, 30),
+      listTemplates(false),
+    ]);
 
   const portalUrl = `${resolveAppBaseUrl()}/p/${clientData.portalToken}`;
 
@@ -35,6 +38,7 @@ export default async function ClientPage({ params }: ClientPageProps) {
       initialClient={clientData}
       initialDocuments={documents}
       fields={fields}
+      templates={activeTemplates}
       timelineItems={timelineItems}
       checklistItems={checklistItems}
       activityLogs={activityLogs}

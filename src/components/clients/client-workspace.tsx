@@ -9,6 +9,7 @@ import {
   Eye,
   FileText,
   Lock,
+  Plus,
   RefreshCw,
   Trash2,
 } from "lucide-react";
@@ -52,6 +53,7 @@ import {
   updateClientFieldsAction,
   updateClientStatusAction,
 } from "@/server/actions/clients";
+import { createDocumentFromTemplateAction } from "@/server/actions/documents";
 import type { ClientDocumentSummaryDto } from "@/server/dal/documents";
 import type {
   ActivityLogDto,
@@ -59,12 +61,14 @@ import type {
   ClientDetailDto,
   ClientTimelineItemDto,
   FieldDefinitionDto,
+  TemplateDto,
 } from "@/server/dal/dto";
 
 interface ClientWorkspaceProps {
   initialClient: ClientDetailDto;
   initialDocuments: ClientDocumentSummaryDto[];
   fields: FieldDefinitionDto[];
+  templates?: TemplateDto[];
   timelineItems: ClientTimelineItemDto[];
   checklistItems: ClientChecklistItemDto[];
   activityLogs: ActivityLogDto[];
@@ -75,6 +79,7 @@ export function ClientWorkspace({
   initialClient,
   initialDocuments,
   fields,
+  templates = [],
   timelineItems,
   checklistItems,
   activityLogs,
@@ -105,6 +110,15 @@ export function ClientWorkspace({
   const [confirmDeleteText, setConfirmDeleteText] = useState("");
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const [addDocOpen, setAddDocOpen] = useState(false);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>(templates[0]?.id ?? "");
+  const [newDocTitle, setNewDocTitle] = useState("");
+  const [newDocShowInPortal, setNewDocShowInPortal] = useState(
+    templates[0]?.defaultShowInPortal ?? false,
+  );
+  const [addDocError, setAddDocError] = useState<string | null>(null);
+  const [isAddingDoc, setIsAddingDoc] = useState(false);
 
   const activeCustomFields = fields.filter(
     (field) => field.archivedAt === null && !CORE_SYSTEM_FIELD_KEYS.has(field.key),
@@ -218,6 +232,41 @@ export function ClientWorkspace({
       router.refresh();
     } finally {
       setIsDeleting(false);
+    }
+  }
+
+  function openAddDocDialog() {
+    const firstTemplate = templates[0];
+    setSelectedTemplateId(firstTemplate?.id ?? "");
+    setNewDocTitle("");
+    setNewDocShowInPortal(firstTemplate?.defaultShowInPortal ?? false);
+    setAddDocError(null);
+    setAddDocOpen(true);
+  }
+
+  async function handleAddDocument(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedTemplateId) {
+      setAddDocError("Please choose a template.");
+      return;
+    }
+    setAddDocError(null);
+    setIsAddingDoc(true);
+    try {
+      const result = await createDocumentFromTemplateAction({
+        clientId: clientState.id,
+        templateId: selectedTemplateId,
+        title: newDocTitle.trim() || undefined,
+        showInPortal: newDocShowInPortal,
+      });
+      if (!result.ok) {
+        setAddDocError(result.error.message);
+        return;
+      }
+      setAddDocOpen(false);
+      router.push(`/clients/${clientState.id}/documents/${result.data.id}`);
+    } finally {
+      setIsAddingDoc(false);
     }
   }
 
@@ -386,8 +435,14 @@ export function ClientWorkspace({
 
         <TabsContent value="documents">
           <Card>
-            <CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="text-base">Generated documents</CardTitle>
+              {templates.length > 0 ? (
+                <Button type="button" variant="outline" size="sm" onClick={openAddDocDialog}>
+                  <Plus className="size-3.5" />
+                  Add document
+                </Button>
+              ) : null}
             </CardHeader>
             <CardContent>
               {initialDocuments.length === 0 ? (
@@ -717,6 +772,76 @@ export function ClientWorkspace({
               </Button>
               <Button type="submit" variant="destructive" disabled={!canDelete || isDeleting}>
                 {isDeleting ? "Deleting..." : "Confirm permanent delete"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={addDocOpen} onOpenChange={setAddDocOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add document from template</DialogTitle>
+            <DialogDescription>
+              Generates a new editable document snapshot filled with {clientState.clientName}’s
+              current field values and timeline.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleAddDocument} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="add-doc-template">Template</Label>
+              <select
+                id="add-doc-template"
+                value={selectedTemplateId}
+                onChange={(event) => {
+                  const tpl = templates.find((t) => t.id === event.target.value);
+                  setSelectedTemplateId(event.target.value);
+                  if (tpl) {
+                    setNewDocShowInPortal(tpl.defaultShowInPortal);
+                  }
+                }}
+                className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                {templates.map((tpl) => (
+                  <option key={tpl.id} value={tpl.id}>
+                    {tpl.name} ({TEMPLATE_KIND_LABELS[tpl.kind]})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="add-doc-title">Title (optional override)</Label>
+              <Input
+                id="add-doc-title"
+                value={newDocTitle}
+                onChange={(event) => setNewDocTitle(event.target.value)}
+                placeholder="Defaults to template name (or Progress update – today)"
+                maxLength={160}
+              />
+            </div>
+
+            <label className="flex items-center gap-2 text-sm text-zinc-700">
+              <Checkbox
+                checked={newDocShowInPortal}
+                onCheckedChange={(checked) => setNewDocShowInPortal(Boolean(checked))}
+              />
+              Show in client portal immediately
+            </label>
+
+            {addDocError ? (
+              <p role="alert" className="text-sm text-red-600">
+                {addDocError}
+              </p>
+            ) : null}
+
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setAddDocOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={isAddingDoc}>
+                {isAddingDoc ? "Generating..." : "Create & open document"}
               </Button>
             </DialogFooter>
           </form>

@@ -5,16 +5,20 @@ import TextAlign from "@tiptap/extension-text-align";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { MissingMarkerHighlight } from "@/lib/tiptap/missing-marker-highlight";
 import { sanitizePastedHtml, sanitizeTiptapDoc, type TiptapDoc } from "@/lib/tiptap/schema";
 import { cn } from "@/lib/utils";
 import { EditorToolbar } from "./editor-toolbar";
 import { FieldNode, FieldOptionsContext, type EditorFieldOption } from "./field-node";
 import { FieldSuggestionExtension, setEditorFieldOptions } from "./field-suggestion";
 
+const EMPTY_FIELDS: EditorFieldOption[] = [];
+
 interface TiptapEditorProps {
   initialContent: TiptapDoc;
   fields?: EditorFieldOption[];
   editable?: boolean;
+  highlightMissingMarkers?: boolean;
   autosaveMs?: number;
   onChange?: (doc: TiptapDoc) => void;
   onAutosave?: (doc: TiptapDoc) => Promise<void> | void;
@@ -23,8 +27,9 @@ interface TiptapEditorProps {
 
 export function TiptapEditor({
   initialContent,
-  fields = [],
+  fields = EMPTY_FIELDS,
   editable = true,
+  highlightMissingMarkers = false,
   autosaveMs = 1500,
   onChange,
   onAutosave,
@@ -67,8 +72,9 @@ export function TiptapEditor({
       }),
       FieldNode,
       FieldSuggestionExtension,
+      ...(highlightMissingMarkers ? [MissingMarkerHighlight] : []),
     ],
-    [],
+    [highlightMissingMarkers],
   );
 
   const editor = useEditor({
@@ -107,7 +113,9 @@ export function TiptapEditor({
   useEffect(() => {
     if (!editor) return;
     setEditorFieldOptions(editor, fields);
-    editor.setEditable(editable);
+    if (editor.isEditable !== editable) {
+      editor.setEditable(editable, false);
+    }
   }, [editor, fields, editable]);
 
   useEffect(() => {
