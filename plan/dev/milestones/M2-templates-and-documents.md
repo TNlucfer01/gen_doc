@@ -6,7 +6,7 @@ Client demo: create a test client and download its filled Welcome Document as PD
 - [ ] T-M2-01 · Schema + migration: settings, field_definition, template, checklist_template_item, timeline_template_item, client, client_document, client_checklist_item, client_timeline_item, agreement_acceptance, activity_log. Refs: dev/data-model.md. Done when: migration applies cleanly on a fresh DB.
 - [x] T-M2-02 · DAL skeleton (`server-only`, session check helper, DTO mappers, `logActivity`). Refs: dev/engineering-practices.md#data-security. Done when: unit test proves DAL refuses without session.
 - [x] T-M2-03 · Founder app shell: sidebar (Dashboard, Clients, Templates, Settings), user menu, shadcn/ui setup. Refs: ux/sitemap-and-screens.md. Done when: navigation works on desktop.
-- [ ] T-M2-04 · Settings & branding page + logo upload/text-mark. Refs: F-11. Done when: TC-F11-01..03 pass.
+- [x] T-M2-04 · Settings & branding page + logo upload/text-mark. Refs: F-11. Done when: TC-F11-01..03 pass.
 - [ ] T-M2-05 · Fields page (CRUD, reorder, system fields protected). Refs: F-09. Done when: TC-F09-02 passes.
 - [ ] T-M2-06 · Tiptap editor component: toolbar, tables, links, `field` node, `{{` suggestion menu, autosave, paste sanitising, allowed-node validator shared with server. Refs: F-09. Done when: TC-F09-01, TC-F09-04 pass.
 - [ ] T-M2-07 · Templates list + editor page (create/duplicate/archive/reorder, flags). Refs: F-09. Done when: templates persist and reload correctly.
