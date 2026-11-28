@@ -1,10 +1,14 @@
-export default function SettingsChecklistPage() {
-  return (
-    <div className="rounded-xl border border-border bg-white p-6">
-      <h2 className="text-base font-medium text-zinc-900">Checklist template</h2>
-      <p className="mt-1 text-sm text-zinc-600">
-        Default first-hour and first-week checklist items (implemented in M3).
-      </p>
-    </div>
-  );
+import { ChecklistTemplateManager } from "@/components/settings/checklist-template-manager";
+import { requireFounderSession } from "@/server/auth-session";
+import { listChecklistTemplateItems } from "@/server/dal/checklist";
+import { listTemplates } from "@/server/dal/templates";
+
+export default async function SettingsChecklistPage() {
+  await requireFounderSession();
+  const [items, templates] = await Promise.all([
+    listChecklistTemplateItems(),
+    listTemplates(false),
+  ]);
+
+  return <ChecklistTemplateManager initialItems={items} templates={templates} />;
 }

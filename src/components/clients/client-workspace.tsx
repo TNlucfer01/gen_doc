@@ -16,6 +16,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { ChecklistTabPanel } from "@/components/clients/checklist-tab-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -73,6 +74,7 @@ interface ClientWorkspaceProps {
   checklistItems: ClientChecklistItemDto[];
   activityLogs: ActivityLogDto[];
   portalUrl: string;
+  initialNowIso?: string;
 }
 
 export function ClientWorkspace({
@@ -84,6 +86,7 @@ export function ClientWorkspace({
   checklistItems,
   activityLogs,
   portalUrl,
+  initialNowIso,
 }: ClientWorkspaceProps) {
   const router = useRouter();
   const [clientState, setClientState] = useState<ClientDetailDto>(initialClient);
@@ -302,8 +305,11 @@ export function ClientWorkspace({
           <p className="text-sm text-zinc-700">{clientState.projectName}</p>
           <p className="text-xs text-zinc-500" data-testid="client-said-yes-meta">
             Said yes {formatIstDateTime(clientState.saidYesAt)} (
-            {formatElapsedSince(clientState.saidYesAt)}) · Start{" "}
-            {formatIstDate(clientState.startDate)}
+            {formatElapsedSince(
+              clientState.saidYesAt,
+              initialNowIso ? new Date(initialNowIso) : new Date(clientState.saidYesAt),
+            )}
+            ) · Start {formatIstDate(clientState.startDate)}
           </p>
         </div>
 
@@ -511,35 +517,12 @@ export function ClientWorkspace({
         </TabsContent>
 
         <TabsContent value="checklist">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Onboarding checklist</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {checklistItems.length === 0 ? (
-                <p className="py-4 text-sm text-zinc-500">No checklist items yet.</p>
-              ) : (
-                <ul className="divide-y divide-zinc-200">
-                  {checklistItems.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
-                    >
-                      <div>
-                        <p className="font-medium text-zinc-900">{item.label}</p>
-                        <p className="text-xs text-zinc-500">
-                          {item.groupLabel} · Due {formatIstDateTime(item.dueAt)}
-                        </p>
-                      </div>
-                      <Badge variant={item.doneAt ? "secondary" : "outline"}>
-                        {item.doneAt ? "Done" : "Open"}
-                      </Badge>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
+          <ChecklistTabPanel
+            clientId={clientState.id}
+            saidYesAt={clientState.saidYesAt}
+            initialNowIso={initialNowIso ?? clientState.saidYesAt}
+            initialItems={checklistItems}
+          />
         </TabsContent>
 
         <TabsContent value="timeline">

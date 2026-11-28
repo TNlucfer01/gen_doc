@@ -43,6 +43,7 @@ export default async function ClientPage({ params }: ClientPageProps) {
       checklistItems={checklistItems}
       activityLogs={activityLogs}
       portalUrl={portalUrl}
+      initialNowIso={new Date().toISOString()}
     />
   );
 }
