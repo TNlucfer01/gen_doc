@@ -59,4 +59,20 @@ describe("FounderShell", () => {
     fireEvent.click(toggle);
     expect(screen.getByRole("button", { name: "Close navigation" })).toBeInTheDocument();
   });
+
+  it("opens the account dropdown menu without Base UI MenuGroupContext errors", async () => {
+    render(
+      <FounderShell user={user} companyName="Acme Studio">
+        <div>Page body</div>
+      </FounderShell>,
+    );
+
+    const accountBtn = screen.getByRole("button", { name: "Account menu" });
+    fireEvent.pointerDown(accountBtn, { pointerType: "mouse", button: 0 });
+    fireEvent.click(accountBtn);
+    if (!screen.queryByText("Sign out")) {
+      fireEvent.keyDown(accountBtn, { key: "ArrowDown" });
+    }
+    expect(await screen.findByText("Sign out")).toBeInTheDocument();
+  });
 });
