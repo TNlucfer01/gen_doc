@@ -3,7 +3,7 @@ Dates: Wed 2026-12-02 – Mon 2026-12-07 | Features: F-11, F-09, F-01, F-10, F-0
 Client demo: create a test client and download its filled Welcome Document as PDF and Word.
 
 ## Tasks (in order)
-- [ ] T-M2-01 · Schema + migration: settings, field_definition, template, checklist_template_item, timeline_template_item, client, client_document, client_checklist_item, client_timeline_item, agreement_acceptance, activity_log. Refs: dev/data-model.md. Done when: migration applies cleanly on a fresh DB.
+- [x] T-M2-01 · Schema + migration: settings, field_definition, template, checklist_template_item, timeline_template_item, client, client_document, client_checklist_item, client_timeline_item, agreement_acceptance, activity_log. Refs: dev/data-model.md. Done when: migration applies cleanly on a fresh DB.
 - [x] T-M2-02 · DAL skeleton (`server-only`, session check helper, DTO mappers, `logActivity`). Refs: dev/engineering-practices.md#data-security. Done when: unit test proves DAL refuses without session.
 - [x] T-M2-03 · Founder app shell: sidebar (Dashboard, Clients, Templates, Settings), user menu, shadcn/ui setup. Refs: ux/sitemap-and-screens.md. Done when: navigation works on desktop.
 - [x] T-M2-04 · Settings & branding page + logo upload/text-mark. Refs: F-11. Done when: TC-F11-01..03 pass.

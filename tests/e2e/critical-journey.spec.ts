@@ -35,6 +35,33 @@ test("login screen passes axe WCAG 2.2 AA scan & keyboard navigation (T-M4-01)",
   expect(pageErrors).toEqual([]);
 });
 
+test("unknown portal token returns generic 404 without PIN leak & Google OAuth initiates cleanly (TC-F05-04, TC-F13-01)", async ({
+  page,
+  request,
+}) => {
+  test.skip(
+    !process.env.DATABASE_URL,
+    "Requires live DATABASE_URL to check portal token lookup and Better Auth runtime.",
+  );
+
+  const portalRes = await page.goto("/p/nonexistent-token-e2e-check");
+  expect(portalRes?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "This link is not available" })).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(/pin/i);
+  await expectNoSeriousAxeViolations(page, "/p/nonexistent-token-e2e-check");
+
+  if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+    const socialRes = await request.post("/api/auth/sign-in/social", {
+      headers: { Origin: "http://localhost:3000" },
+      data: { provider: "google", callbackURL: "/" },
+    });
+    expect(socialRes.status()).toBe(200);
+    const body = (await socialRes.json()) as { url?: string; redirect?: boolean };
+    expect(body.url).toContain("https://accounts.google.com/o/oauth2/v2/auth");
+    expect(body.url).toContain(encodeURIComponent(process.env.GOOGLE_CLIENT_ID));
+  }
+});
+
 test("critical journey: new client -> welcome PDF -> portal PIN -> agreement acceptance -> dashboard badge + axe checks (T-M3-09, T-M4-01)", async ({
   page,
   context,

@@ -1,5 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
+try {
+  process.loadEnvFile(".env.local");
+} catch {
+  // Optional when running in CI without a local .env.local file
+}
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,

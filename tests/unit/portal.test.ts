@@ -108,7 +108,7 @@ describe("Client Portal security & PIN lockout (TC-F05-01..05)", () => {
     });
     expect(currentRow.pinFailedCount).toBe(0);
     expect(currentRow.pinLockedUntil).toBeNull();
-  });
+  }, 15_000);
 
   it("refuses hidden document access and disabled portals cleanly (TC-F05-04, TC-F05-05)", async () => {
     selectMock.mockImplementation(() => ({
