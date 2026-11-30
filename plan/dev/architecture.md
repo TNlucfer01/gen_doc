@@ -35,7 +35,7 @@ flowchart LR
   N --> E[PDF/DOCX export: pdfmake, docx]
   N -. errors .-> S[Sentry]
   GA[GitHub Actions] -- CI, deploy on tag --> N
-  GA -- nightly pg_dump --> B[(Private backup artifact)]
+  GA -- nightly pg_dump --> B[(Encrypted backup artifact)]
 ```
 
 ## Folder structure

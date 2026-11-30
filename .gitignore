@@ -21,6 +21,9 @@ lib-cov
 # Coverage directory used by tools like istanbul
 coverage
 *.lcov
+test-results/
+playwright-report/
+blob-report/
 
 # nyc test coverage
 .nyc_output
@@ -77,6 +80,13 @@ web_modules/
 # Next.js build output
 .next
 out
+/build
+next-env.d.ts
+
+# OS / certs / Vercel
+.DS_Store
+*.pem
+.vercel
 
 # Nuxt.js build / generate output
 .nuxt

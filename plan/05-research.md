@@ -93,8 +93,8 @@ feel overwhelming"); https://manyrequests.com/blog/honeybook-vs-dubsado (agency 
 | Neon free | 1 GB/project, 100 CU-h/month, scale to zero after 5 min; **not paused for inactivity**; restore window up to 6 h / 1 day | https://neon.com/pricing | ✅ database |
 | Netlify free | Hard monthly limits, no charges; site paused until next cycle if exceeded | https://www.netlify.com/pricing/ | ✅ host (commercial-use terms to confirm, Q-009) |
 
-Implication: daily backup must be our own job (scheduled `pg_dump` via GitHub Actions to a private
-artifact/repo), since free tiers don't include durable backups (D-035).
+Implication: daily backup must be our own job (scheduled `pg_dump` via GitHub Actions to an encrypted
+artifact), since free tiers don't include durable backups (D-035, D-045).
 
 ## Netlify free plan terms & credits (2026-11-28, Q-009)
 - Commercial use: allowed — "On the Free plan, you can deploy commercial projects, personal sites…"

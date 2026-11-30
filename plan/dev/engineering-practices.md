@@ -55,8 +55,8 @@ Sources: 05-research.md "Stack docs & versions" (official docs, read 2026-11-28)
 
 ## Git & review
 - GitHub flow: `main` protected (PR required, CI green). Short-lived branches `feat/F-09-editor`.
-- Conventional Commits (`feat:`, `fix:`, `chore:`...). Two founders: the other founder reviews when
-  available; solo merges allowed only with green CI (D-041, team of 2).
+- Conventional Commits (`feat:`, `fix:`, `chore:`...). Solo developer `@TNlucfer01` (D-045); solo merges
+  allowed with green CI (D-041).
 - PR template: linked F-/T- IDs, screenshots for UI, checklist of DoD.
 
 ## Config & secrets (twelve-factor)

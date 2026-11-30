@@ -3,7 +3,7 @@ Dates: Tue 2026-12-08 – Thu 2026-12-10 | Features: F-08, F-12, F-05, F-02 (acc
 Client demo: on a phone, open a client's portal with the PIN, accept the agreement; see the dashboard update.
 
 ## Tasks (in order)
-- [ ] T-M3-01 · Migration: `marker` column on checklist template/client items; seed markers `agreement_signed`, `deposit_paid`. Update dev/data-model.md. Refs: F-14. Done when: migration applied, doc updated.
+- [x] T-M3-01 · Migration: `marker` column on checklist template/client items; seed markers `agreement_signed`, `deposit_paid`. Update dev/data-model.md. Refs: F-14. Done when: migration applied, doc updated.
 - [ ] T-M3-02 · Checklist template editor in Settings + client Checklist tab (tick, add/edit/remove, linked doc shortcut) + `lib/time.ts` due/overdue + timer component. Refs: F-08. Done when: TC-F08-01..05 pass.
 - [ ] T-M3-03 · Timeline template editor + client Timeline tab + recalculate (in-app confirm). Refs: F-12. Done when: TC-F12-01..03 pass.
 - [ ] T-M3-04 · Portal: PIN screen, hashing, lock, signed cookie, layout (logo, intro, next steps, timeline, documents, footer privacy note), read-only doc page, portal PDF route, generic 404, `portal.viewed` logging. Refs: F-05, dev/security-and-performance.md. Done when: TC-F05-01..06 pass.

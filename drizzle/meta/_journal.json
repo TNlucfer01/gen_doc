@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795869809961,
+      "tag": "0000_lying_epoch",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795870538233,
+      "tag": "0001_nebulous_fallen_one",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795882399768,
+      "tag": "0002_harsh_talon",
+      "breakpoints": true
+    }
+  ]
+}

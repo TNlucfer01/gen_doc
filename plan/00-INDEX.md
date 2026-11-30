@@ -1,7 +1,7 @@
 # Client Onboarding Service App · Plan Index
 Last updated: 2026-11-28
 Planning status: Complete — signed off 2026-11-28 (D-044)
-Build status: not started (next: T-M1-01)
+Build status: M1–M3 code complete + M4 Should features (T-M4-03 auth guard, T-M4-06 activity tab, T-M4-07 duplicate client) built & verified in unit/UI/build/non-DB E2E; awaiting live DATABASE_URL, Google OAuth, PORTAL_COOKIE_SECRET, and Netlify/Sentry secrets for db:migrate/db:seed and full CI E2E.
 
 ## Rules for every build session
 1. Read this file first, then only what the current task needs: the current milestone file, the
@@ -20,7 +20,7 @@ Build status: not started (next: T-M1-01)
 
 ## Key numbers
 Features: 17 (Must 15 / Should 2 / Could 0) | Milestones: M1–M4 (30 Nov – 12 Dec 2026)
-Open questions: 0 (all answered, D-043) | Access items pending: 11 (A-14..A-16 not needed)
+Open questions: 0 blocking (Q-020 provisionally D-046, pending review) | Access items pending: 11 (A-14..A-16 not needed)
 Stack: Next.js 16 + TypeScript 5.9, Neon Postgres + Drizzle, Better Auth (Google), Tiptap 3,
 pdfmake + docx, Tailwind + shadcn/ui, Netlify Free, GitHub Actions (D-039).
 
